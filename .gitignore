@@ -1,0 +1,12 @@
+/.idea/
+/.vscode/
+/.gradle-user/
+
+backend/.gradle/
+backend/build/
+backend/data/
+
+*.class
+*.log
+*.out.log
+*.err.log
