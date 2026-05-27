@@ -280,18 +280,6 @@ const ACHIEVEMENTS = [
     unlocked: (status) => status.level >= 2
   },
   {
-    titulo: 'Caixa em ordem',
-    descricao: 'Acumule 300 moedas no Vault.',
-    icone: 'bi-safe2',
-    unlocked: (status) => status.coins >= 300
-  },
-  {
-    titulo: 'Mercador do dia',
-    descricao: 'Resgate seu primeiro item da loja.',
-    icone: 'bi-shop',
-    unlocked: () => getShopPurchases().length >= 1
-  },
-  {
     titulo: 'Hunter disciplinado',
     descricao: 'Complete 10 missoes no total.',
     icone: 'bi-check2-square',
@@ -530,6 +518,9 @@ function getDefaultRoutineProfile() {
     primaryGoals: 'Criar consistencia entre trabalho, estudos e saude.',
     currentPriorities: 'Disciplina diaria e progresso nas metas principais.',
     routineSummary: 'Quero uma rotina mais organizada, com menos dispersao e mais execucao intencional.',
+    primaryFocus: 'equilibrio',
+    routinePhase: 'construir-base',
+    consistencyLevel: 'media',
     studyFocus: '',
     workFocus: '',
     healthFocus: '',
@@ -537,12 +528,15 @@ function getDefaultRoutineProfile() {
     habitFocus: 'Manter constancia mesmo nos dias mais pesados.',
     obstacles: 'Procrastinacao e excesso de contexto.',
     availableMinutesPerDay: 90,
-    energyPattern: 'Energia media, melhor no inicio do dia.',
-    motivationStyle: 'Progresso visivel e missoes claras.',
+    energyPattern: 'Energia media',
+    motivationStyle: 'Progresso visivel',
+    deepWorkPreference: 'manha',
+    breakStyle: 'pomodoro',
     workoutDays: [...DEFAULT_WORKOUT_DAYS],
     bodyType: 'mesomorfo',
     trainingGoal: 'hipertrofia',
-    trainingLevel: 'iniciante'
+    trainingLevel: 'iniciante',
+    keyEvents: []
   };
 }
 
@@ -550,11 +544,15 @@ function sanitizeRoutineProfile(profile = {}) {
   const defaults = getDefaultRoutineProfile();
   const safeMinutes = Number(profile.availableMinutesPerDay);
   const safeWorkoutDays = sanitizeWorkoutDays(profile.workoutDays || defaults.workoutDays);
+  const safeEvents = sanitizeRoutineEvents(profile.keyEvents || defaults.keyEvents);
 
   return {
     primaryGoals: String(profile.primaryGoals || defaults.primaryGoals).trim(),
     currentPriorities: String(profile.currentPriorities || defaults.currentPriorities).trim(),
     routineSummary: String(profile.routineSummary || defaults.routineSummary).trim(),
+    primaryFocus: sanitizePrimaryFocus(profile.primaryFocus || defaults.primaryFocus),
+    routinePhase: sanitizeRoutinePhase(profile.routinePhase || defaults.routinePhase),
+    consistencyLevel: sanitizeConsistencyLevel(profile.consistencyLevel || defaults.consistencyLevel),
     studyFocus: String(profile.studyFocus || '').trim(),
     workFocus: String(profile.workFocus || '').trim(),
     healthFocus: String(profile.healthFocus || '').trim(),
@@ -564,10 +562,13 @@ function sanitizeRoutineProfile(profile = {}) {
     availableMinutesPerDay: Number.isFinite(safeMinutes) && safeMinutes > 0 ? safeMinutes : defaults.availableMinutesPerDay,
     energyPattern: String(profile.energyPattern || defaults.energyPattern).trim(),
     motivationStyle: String(profile.motivationStyle || defaults.motivationStyle).trim(),
+    deepWorkPreference: sanitizeDeepWorkPreference(profile.deepWorkPreference || defaults.deepWorkPreference),
+    breakStyle: sanitizeBreakStyle(profile.breakStyle || defaults.breakStyle),
     workoutDays: safeWorkoutDays.length ? safeWorkoutDays : [...defaults.workoutDays],
     bodyType: sanitizeBodyType(profile.bodyType || defaults.bodyType),
     trainingGoal: sanitizeTrainingGoal(profile.trainingGoal || defaults.trainingGoal),
-    trainingLevel: sanitizeTrainingLevel(profile.trainingLevel || defaults.trainingLevel)
+    trainingLevel: sanitizeTrainingLevel(profile.trainingLevel || defaults.trainingLevel),
+    keyEvents: safeEvents
   };
 }
 
@@ -605,6 +606,87 @@ function sanitizeBodyType(value) {
     return normalized;
   }
   return 'mesomorfo';
+}
+
+function sanitizePrimaryFocus(value) {
+  const normalized = String(value || '').toLowerCase().trim();
+  if (['equilibrio', 'estudo', 'trabalho', 'saude', 'projeto', 'organizacao'].includes(normalized)) {
+    return normalized;
+  }
+  return 'equilibrio';
+}
+
+function sanitizeRoutinePhase(value) {
+  const normalized = String(value || '').toLowerCase().trim();
+  if (['construir-base', 'recuperar-ritmo', 'acelerar', 'manter'].includes(normalized)) {
+    return normalized;
+  }
+  return 'construir-base';
+}
+
+function sanitizeConsistencyLevel(value) {
+  const normalized = String(value || '').toLowerCase().trim();
+  if (['baixa', 'media', 'alta'].includes(normalized)) {
+    return normalized;
+  }
+  return 'media';
+}
+
+function sanitizeDeepWorkPreference(value) {
+  const normalized = String(value || '').toLowerCase().trim();
+  if (['manha', 'tarde', 'noite', 'flexivel'].includes(normalized)) {
+    return normalized;
+  }
+  return 'manha';
+}
+
+function sanitizeBreakStyle(value) {
+  const normalized = String(value || '').toLowerCase().trim();
+  if (['pomodoro', 'micro-pausas', 'blocos-longos'].includes(normalized)) {
+    return normalized;
+  }
+  return 'pomodoro';
+}
+
+function createEmptyPlannerEvent() {
+  return {
+    title: '',
+    category: 'Compromisso',
+    date: '',
+    startTime: '',
+    endTime: '',
+    notes: '',
+    priority: 2
+  };
+}
+
+function sanitizeRoutineEvents(events) {
+  if (!Array.isArray(events)) {
+    return [];
+  }
+
+  return events
+    .map((event) => sanitizeRoutineEvent(event))
+    .filter((event) => event.title && event.date)
+    .sort((left, right) => {
+      const leftKey = left.date + 'T' + (left.startTime || '23:59');
+      const rightKey = right.date + 'T' + (right.startTime || '23:59');
+      return leftKey.localeCompare(rightKey);
+    });
+}
+
+function sanitizeRoutineEvent(event = {}) {
+  const base = createEmptyPlannerEvent();
+  const safePriority = Number(event.priority);
+  return {
+    title: String(event.title || base.title).trim(),
+    category: String(event.category || base.category).trim() || base.category,
+    date: String(event.date || base.date).trim(),
+    startTime: String(event.startTime || base.startTime).trim(),
+    endTime: String(event.endTime || base.endTime).trim(),
+    notes: String(event.notes || base.notes).trim(),
+    priority: Number.isFinite(safePriority) ? Math.min(3, Math.max(1, safePriority)) : base.priority
+  };
 }
 
 function sanitizeTrainingGoal(value) {
@@ -998,7 +1080,6 @@ async function loadRoutine() {
 }
 
 function renderPlayerStatus(status) {
-  cleanupDailyShopPurchases();
   lastDailyDateKey = getDateKeyInTimeZone();
   currentPlayerStatus = status;
   currentStorageScope = status.handle || getAuthToken() || 'guest';
@@ -1023,21 +1104,13 @@ function renderPlayerStatus(status) {
   setText('streak-val', status.streakDays);
   setText('banner-rank', status.rank);
   setText('banner-streak', status.streakDays);
-  setText('banner-coins', formatCurrencyValue(status.coins));
+  setText('banner-level', status.level);
   setText('status-rank-overview', 'Hunter ' + status.rank);
   setText('status-streak-overview', status.streakDays);
-  setText('status-coins-overview', formatCurrencyValue(status.coins));
+  setText('status-level-overview', status.level);
   setAria('streak-badge', 'aria-label', 'Sequencia atual: ' + status.streakDays + ' dias');
-  setText('coins-val', formatCurrencyValue(status.coins));
-  setAria('coins-badge', 'aria-label', 'Moedas atuais: ' + formatCurrencyValue(status.coins));
-  setText('vault-balance', formatCurrencyValue(status.coins));
   updateExperience(status.level, status.experience, status.nextLevelExperience);
   renderStats(status.stats || []);
-  renderVault(status.coins);
-  renderShop();
-  renderInventory();
-  renderActiveRewards();
-  ensureRewardInterval();
   renderAchievements(status);
   loadRanking();
 }
@@ -1057,6 +1130,8 @@ function hydratePlannerForm(profile) {
   Array.from(form.querySelectorAll('input[name="workoutDays"]')).forEach((input) => {
     input.checked = normalizedProfile.workoutDays.includes(input.value);
   });
+
+  renderPlannerEventRows(normalizedProfile.keyEvents);
 }
 
 function collectRoutineProfileFromForm() {
@@ -1069,6 +1144,9 @@ function collectRoutineProfileFromForm() {
     primaryGoals: form.elements.primaryGoals.value,
     currentPriorities: form.elements.currentPriorities.value,
     routineSummary: form.elements.routineSummary.value,
+    primaryFocus: form.elements.primaryFocus.value,
+    routinePhase: form.elements.routinePhase.value,
+    consistencyLevel: form.elements.consistencyLevel.value,
     studyFocus: form.elements.studyFocus.value,
     workFocus: form.elements.workFocus.value,
     healthFocus: form.elements.healthFocus.value,
@@ -1078,10 +1156,159 @@ function collectRoutineProfileFromForm() {
     availableMinutesPerDay: Number(form.elements.availableMinutesPerDay.value),
     energyPattern: form.elements.energyPattern.value,
     motivationStyle: form.elements.motivationStyle.value,
+    deepWorkPreference: form.elements.deepWorkPreference.value,
+    breakStyle: form.elements.breakStyle.value,
     workoutDays: Array.from(form.querySelectorAll('input[name="workoutDays"]:checked')).map((input) => input.value),
     bodyType: form.elements.bodyType.value,
     trainingGoal: form.elements.trainingGoal.value,
-    trainingLevel: form.elements.trainingLevel.value
+    trainingLevel: form.elements.trainingLevel.value,
+    keyEvents: collectPlannerEventsFromForm(form)
+  });
+}
+
+function collectPlannerEventsFromForm(form) {
+  return Array.from(form.querySelectorAll('[data-event-row]')).map((row) => ({
+    title: row.querySelector('[data-event-field="title"]')?.value || '',
+    category: row.querySelector('[data-event-field="category"]')?.value || 'Compromisso',
+    date: row.querySelector('[data-event-field="date"]')?.value || '',
+    startTime: row.querySelector('[data-event-field="startTime"]')?.value || '',
+    endTime: row.querySelector('[data-event-field="endTime"]')?.value || '',
+    notes: row.querySelector('[data-event-field="notes"]')?.value || '',
+    priority: Number(row.querySelector('[data-event-field="priority"]')?.value || 2)
+  }));
+}
+
+function renderPlannerEventRows(events = []) {
+  const container = getElement('planner-events-list');
+  if (!container) return;
+
+  const safeEvents = Array.isArray(events) && events.length ? events : [createEmptyPlannerEvent()];
+  container.textContent = '';
+  safeEvents.forEach((event, index) => {
+    container.appendChild(createPlannerEventRow(sanitizeRoutineEvent(event), index));
+  });
+}
+
+function createPlannerEventRow(event, index) {
+  const card = document.createElement('article');
+  card.className = 'planner-event-card';
+  card.dataset.eventRow = 'true';
+
+  const topline = document.createElement('div');
+  topline.className = 'planner-event-topline';
+
+  const label = document.createElement('span');
+  label.className = 'planner-event-index';
+  label.textContent = 'Evento ' + String(index + 1).padStart(2, '0');
+
+  const removeButton = document.createElement('button');
+  removeButton.className = 'btn-complete planner-inline-button';
+  removeButton.type = 'button';
+  removeButton.textContent = 'Remover';
+  removeButton.addEventListener('click', () => {
+    const remaining = Array.from(getElement('planner-events-list').querySelectorAll('[data-event-row]'))
+      .filter((row) => row !== card)
+      .map(readPlannerEventRow);
+    renderPlannerEventRows(remaining);
+  });
+
+  topline.append(label, removeButton);
+
+  const grid = document.createElement('div');
+  grid.className = 'planner-event-grid';
+
+  grid.append(
+    createPlannerEventField('Titulo', 'title', 'text', event.title, 'Ex.: Prova de fisica'),
+    createPlannerEventCategoryField(event.category),
+    createPlannerEventField('Data', 'date', 'date', event.date),
+    createPlannerEventField('Inicio', 'startTime', 'time', event.startTime),
+    createPlannerEventField('Fim', 'endTime', 'time', event.endTime),
+    createPlannerEventPriorityField(event.priority),
+    createPlannerEventField('Notas', 'notes', 'text', event.notes, 'Ex.: levar documento e revisar 30 min antes')
+  );
+
+  card.append(topline, grid);
+  return card;
+}
+
+function createPlannerEventField(labelText, fieldName, type, value, placeholder = '') {
+  const wrapper = document.createElement('label');
+  wrapper.className = 'form-label';
+  wrapper.textContent = labelText;
+
+  const input = document.createElement('input');
+  input.className = 'form-control';
+  input.type = type;
+  input.value = value || '';
+  input.placeholder = placeholder;
+  input.dataset.eventField = fieldName;
+
+  wrapper.appendChild(input);
+  return wrapper;
+}
+
+function createPlannerEventCategoryField(value) {
+  const wrapper = document.createElement('label');
+  wrapper.className = 'form-label';
+  wrapper.textContent = 'Categoria';
+
+  const select = document.createElement('select');
+  select.className = 'form-select';
+  select.dataset.eventField = 'category';
+
+  [
+    ['Compromisso', 'Compromisso'],
+    ['Estudo', 'Estudo'],
+    ['Trabalho', 'Trabalho'],
+    ['Saude', 'Saude'],
+    ['Treino', 'Treino'],
+    ['Pessoal', 'Pessoal']
+  ].forEach(([optionValue, optionLabel]) => {
+    const option = document.createElement('option');
+    option.value = optionValue;
+    option.textContent = optionLabel;
+    option.selected = optionValue === value;
+    select.appendChild(option);
+  });
+
+  wrapper.appendChild(select);
+  return wrapper;
+}
+
+function createPlannerEventPriorityField(value) {
+  const wrapper = document.createElement('label');
+  wrapper.className = 'form-label';
+  wrapper.textContent = 'Prioridade';
+
+  const select = document.createElement('select');
+  select.className = 'form-select';
+  select.dataset.eventField = 'priority';
+
+  [
+    ['1', 'Baixa'],
+    ['2', 'Media'],
+    ['3', 'Alta']
+  ].forEach(([optionValue, optionLabel]) => {
+    const option = document.createElement('option');
+    option.value = optionValue;
+    option.textContent = optionLabel;
+    option.selected = String(value) === optionValue;
+    select.appendChild(option);
+  });
+
+  wrapper.appendChild(select);
+  return wrapper;
+}
+
+function readPlannerEventRow(row) {
+  return sanitizeRoutineEvent({
+    title: row.querySelector('[data-event-field="title"]')?.value,
+    category: row.querySelector('[data-event-field="category"]')?.value,
+    date: row.querySelector('[data-event-field="date"]')?.value,
+    startTime: row.querySelector('[data-event-field="startTime"]')?.value,
+    endTime: row.querySelector('[data-event-field="endTime"]')?.value,
+    notes: row.querySelector('[data-event-field="notes"]')?.value,
+    priority: row.querySelector('[data-event-field="priority"]')?.value
   });
 }
 
@@ -1239,11 +1466,106 @@ function renderRoadmap(elementId, missions) {
 
     const reward = document.createElement('div');
     reward.className = 'roadmap-reward';
-    reward.textContent = '+' + mission.experienceReward + ' EXP | +' + mission.coinReward + ' moedas';
+    reward.textContent = '+' + mission.experienceReward + ' EXP';
 
     card.append(top, title, description, rationale, reward);
     container.appendChild(card);
   });
+}
+
+function buildCalendarEventIcs(profile) {
+  const normalizedProfile = sanitizeRoutineProfile(profile);
+  const events = normalizedProfile.keyEvents;
+
+  if (!events.length) {
+    return '';
+  }
+
+  const nowStamp = formatCalendarUtcStamp(new Date());
+  const body = events.map((event, index) => buildSingleCalendarEvent(event, index, nowStamp)).join('\r\n');
+
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ASCEND//Routine Planner//PT-BR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    body,
+    'END:VCALENDAR'
+  ].join('\r\n');
+}
+
+function buildSingleCalendarEvent(event, index, nowStamp) {
+  const baseDate = event.date;
+  const startTime = event.startTime || '08:00';
+  const endTime = event.endTime || addOneHour(startTime);
+  const start = formatCalendarLocalStamp(baseDate, startTime);
+  const end = formatCalendarLocalStamp(baseDate, endTime);
+  const descriptionParts = [
+    'Categoria: ' + (event.category || 'Compromisso'),
+    'Prioridade: ' + (event.priority || 2),
+    event.notes ? 'Notas: ' + event.notes : ''
+  ].filter(Boolean);
+
+  return [
+    'BEGIN:VEVENT',
+    'UID:ascend-' + baseDate + '-' + index + '@planner.local',
+    'DTSTAMP:' + nowStamp,
+    'DTSTART:' + start,
+    'DTEND:' + end,
+    'SUMMARY:' + escapeCalendarText(event.title),
+    'DESCRIPTION:' + escapeCalendarText(descriptionParts.join(' | ')),
+    'END:VEVENT'
+  ].join('\r\n');
+}
+
+function formatCalendarLocalStamp(dateValue, timeValue) {
+  return String(dateValue || '').replaceAll('-', '') + 'T' + String(timeValue || '08:00').replace(':', '') + '00';
+}
+
+function formatCalendarUtcStamp(date) {
+  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+
+function addOneHour(timeValue) {
+  const [hours, minutes] = String(timeValue || '08:00').split(':').map((chunk) => Number(chunk) || 0);
+  const nextHour = (hours + 1) % 24;
+  return String(nextHour).padStart(2, '0') + ':' + String(minutes).padStart(2, '0');
+}
+
+function escapeCalendarText(value) {
+  return String(value || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+function exportPlannerCalendar() {
+  const profile = collectRoutineProfileFromForm();
+  if (!profile.keyEvents.length) {
+    showPopup('Nenhum evento para exportar', 0, 0);
+    setText('popup-body', 'Adicione pelo menos um evento com data para gerar o arquivo do calendario.');
+    setText('popup-exp', 'CALENDARIO');
+    setText('popup-coins', 'AGUARDANDO');
+    return;
+  }
+
+  const ics = buildCalendarEventIcs(profile);
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ascend-eventos.ics';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+
+  showPopup('Calendario exportado', 0, 0);
+  setText('popup-body', 'Seu arquivo .ics foi gerado com os eventos importantes informados no planner.');
+  setText('popup-exp', 'ASCEND');
+  setText('popup-coins', profile.keyEvents.length + ' eventos');
 }
 
 function buildLocalAdaptivePlan(profile) {
@@ -1253,9 +1575,28 @@ function buildLocalAdaptivePlan(profile) {
   const weekly = [];
   const monthly = [];
   const dateKey = getDateKeyInTimeZone();
+  const todayEvent = normalizedProfile.keyEvents.find((event) => event.date === dateKey);
+  const upcomingEvent = normalizedProfile.keyEvents.find((event) => event.date >= dateKey);
   const completedMissionIds = currentAdaptivePlan && Array.isArray(currentAdaptivePlan.completedMissionIds)
     ? currentAdaptivePlan.completedMissionIds
     : [];
+
+  if (todayEvent) {
+    daily.push({
+      id: 'adaptive-agenda-local-' + dateKey,
+      type: 'agenda',
+      title: 'Agenda blindada: ' + truncatePlannerText(todayEvent.title, 42),
+      description: 'Diaria - proteger horario, materiais e transicao para ' + todayEvent.title + '.',
+      experienceReward: 60,
+      coinReward: 12,
+      required: true,
+      cadence: 'daily',
+      pillar: 'Agenda',
+      difficulty: 'medio',
+      rationale: 'Evita conflito de agenda e reduz atrito antes de um compromisso importante.',
+      actionable: true
+    });
+  }
 
   daily.push(buildLocalMission(areas[0], 'daily', normalizedProfile, true, dateKey, 1));
 
@@ -1300,15 +1641,35 @@ function buildLocalAdaptivePlan(profile) {
     monthly.push(buildLocalMission(area, 'monthly', normalizedProfile, index === 0, dateKey, index + 20));
   });
 
+  if (upcomingEvent) {
+    weekly.unshift({
+      id: 'adaptive-upcoming-event-local-' + dateKey,
+      type: 'agenda',
+      title: 'Preparar evento: ' + truncatePlannerText(upcomingEvent.title, 42),
+      description: 'Semanal - deixar pronto o necessario para ' + upcomingEvent.title + '.',
+      experienceReward: 108,
+      coinReward: 18,
+      required: false,
+      cadence: 'weekly',
+      pillar: 'Agenda',
+      difficulty: 'alto',
+      rationale: 'Usa planejamento antecipado para proteger foco e reduzir ansiedade.',
+      actionable: false
+    });
+  }
+
   return {
     assistantName: 'ASCEND AI',
     headline: 'Missoes inteligentes para ' + truncatePlannerText(normalizedProfile.primaryGoals, 64),
     summary: 'Plano gerado a partir das metas, prioridades e rotina informadas no seu perfil.',
-    adaptationNote: 'O plano foi calibrado para manter constancia antes de escalar dificuldade.',
+    adaptationNote: todayEvent
+      ? 'Evento importante detectado hoje: o plano foi reorganizado para proteger sua agenda e manter o essencial.'
+      : 'O plano foi calibrado para manter constancia antes de escalar dificuldade.',
     insights: [
       'Prioridade central: ' + truncatePlannerText(normalizedProfile.currentPriorities, 52) + '.',
       'Janela diaria sugerida: ' + normalizedProfile.availableMinutesPerDay + ' min.',
-      'Estilo de motivacao: ' + truncatePlannerText(normalizedProfile.motivationStyle, 42) + '.'
+      'Estilo de motivacao: ' + truncatePlannerText(normalizedProfile.motivationStyle, 42) + '.',
+      'Janela de foco escolhida: ' + normalizedProfile.deepWorkPreference + ' com pausas ' + normalizedProfile.breakStyle + '.'
     ],
     dailyMissions: daily,
     weeklyMissions: weekly,
@@ -1319,6 +1680,16 @@ function buildLocalAdaptivePlan(profile) {
 
 function getPlannerAreas(profile) {
   const areas = [];
+  const priorityArea = {
+    estudo: 'estudo',
+    trabalho: 'trabalho',
+    saude: 'saude',
+    projeto: 'projeto',
+    organizacao: 'habito'
+  }[profile.primaryFocus];
+  if (priorityArea) {
+    areas.push(priorityArea);
+  }
   if (profile.studyFocus || /estud|curso|prova|mater/i.test(profile.primaryGoals + ' ' + profile.currentPriorities)) {
     areas.push('estudo');
   }
@@ -1783,16 +2154,12 @@ function ensureDailyRefreshWatcher() {
     }
 
     lastDailyDateKey = currentDateKey;
-    cleanupDailyShopPurchases();
-
     if (getAuthToken()) {
       loadRoutine();
       showPopup('Rotacao diaria atualizada!', 0, 0);
-      setText('popup-body', 'As missoes e os itens da loja foram atualizados para o novo dia.');
+      setText('popup-body', 'As missoes foram atualizadas para o novo dia.');
       setText('popup-exp', 'NOVO DIA');
       setText('popup-coins', currentDateKey);
-    } else {
-      renderShop();
     }
   }, 60 * 1000);
 }
@@ -1904,7 +2271,6 @@ function renderMissions(missions, completedMissionIds = []) {
     const card = document.createElement('article');
     card.className = 'mission-card ' + mission.type;
     card.dataset.exp = mission.experienceReward;
-    card.dataset.coins = mission.coinReward;
     card.dataset.missionId = mission.id;
     card.dataset.source = 'adaptive';
     card.setAttribute('role', 'listitem');
@@ -1931,22 +2297,16 @@ function renderMissions(missions, completedMissionIds = []) {
     reward.setAttribute(
       'aria-label',
       mission.type === 'penalidade'
-        ? 'Recompensa: ' + mission.experienceReward + ' de experiencia. Se falhar, perde 50 EXP e 200 moedas.'
-        : 'Recompensa: ' + mission.experienceReward + ' de experiencia e ' + mission.coinReward + ' moedas'
+        ? 'Recompensa: ' + mission.experienceReward + ' de experiencia. Se falhar, perde 50 EXP.'
+        : 'Recompensa: ' + mission.experienceReward + ' de experiencia'
     );
     const exp = document.createElement('div');
     exp.className = 'mission-exp';
     exp.textContent = '+' + mission.experienceReward + ' EXP';
-    const coins = document.createElement('div');
-    coins.className = 'mission-coins';
-    coins.textContent = mission.type === 'penalidade'
-      ? 'EVITA -200'
-      : mission.coinReward > 0 ? '+' + mission.coinReward + ' moedas' : 'RESGATE';
     if (mission.type === 'penalidade') {
       exp.classList.add('reward-danger');
-      coins.classList.add('reward-danger');
     }
-    reward.append(exp, coins);
+    reward.append(exp);
 
     const button = document.createElement('button');
     button.className = 'btn-complete';
@@ -1971,7 +2331,7 @@ function createMissionIcon(type) {
   const iconMap = {
     treino: 'bi-lightning-charge',
     estudo: 'bi-book',
-    financeiro: 'bi-coin',
+    financeiro: 'bi-wallet2',
     lendaria: 'bi-gem',
     penalidade: 'bi-exclamation-triangle',
     trabalho: 'bi-briefcase',
@@ -2012,7 +2372,6 @@ async function completeMission(card) {
   if (card.classList.contains('concluida')) return;
 
   const exp = Number(card.dataset.exp);
-  const coins = Number(card.dataset.coins);
   const missionId = card.dataset.missionId;
   const title = card.querySelector('.mission-title').textContent;
   const button = card.querySelector('.btn-complete');
@@ -2037,15 +2396,11 @@ async function completeMission(card) {
 
     const status = await apiRequest(requestPath, requestOptions);
 
-    if (coins > 0) {
-      registerVaultTransaction('entrada', 'Missao: ' + title, coins);
-    }
-
     renderPlayerStatus(status);
     if (isAdaptiveMission) {
       await loadAdaptivePlan(currentRoutineProfile || getRoutineProfile(), false);
     }
-    showPopup(title, exp, coins);
+    showPopup(title, exp, 0);
   } catch (error) {
     if (button) {
       button.disabled = false;
@@ -2939,6 +3294,8 @@ function bindEvents() {
   const missionsList = getElement('missions-list');
   const plannerForm = getElement('planner-form');
   const plannerResetButton = getElement('planner-reset');
+  const plannerAddEventButton = getElement('planner-add-event');
+  const plannerExportCalendarButton = getElement('planner-export-calendar');
 
   if (tabLogin) tabLogin.addEventListener('click', () => switchAuthTab('login'));
   if (tabRegister) tabRegister.addEventListener('click', () => switchAuthTab('register'));
@@ -2953,6 +3310,13 @@ function bindEvents() {
   if (resetButton) resetButton.addEventListener('click', resetTimer);
   if (plannerForm) plannerForm.addEventListener('submit', handlePlannerSubmit);
   if (plannerResetButton) plannerResetButton.addEventListener('click', handlePlannerReset);
+  if (plannerAddEventButton) plannerAddEventButton.addEventListener('click', () => {
+    const form = getElement('planner-form');
+    const events = form ? collectPlannerEventsFromForm(form) : [];
+    events.push(createEmptyPlannerEvent());
+    renderPlannerEventRows(events);
+  });
+  if (plannerExportCalendarButton) plannerExportCalendarButton.addEventListener('click', exportPlannerCalendar);
 
   document.querySelectorAll('.sidebar-link[data-view]').forEach((link) => {
     link.addEventListener('click', (event) => {
@@ -2977,6 +3341,7 @@ function bindEvents() {
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme(getStoredTheme());
   bindEvents();
+  renderPlannerEventRows([createEmptyPlannerEvent()]);
   updateTimerUI();
   ensureDailyRefreshWatcher();
 

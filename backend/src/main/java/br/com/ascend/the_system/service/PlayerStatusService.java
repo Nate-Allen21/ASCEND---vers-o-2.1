@@ -10,6 +10,7 @@ import br.com.ascend.the_system.dto.LeaderboardResponse;
 import br.com.ascend.the_system.dto.MissionResponse;
 import br.com.ascend.the_system.dto.PlayerStatusResponse;
 import br.com.ascend.the_system.dto.ProductivityPlanResponse;
+import br.com.ascend.the_system.dto.RoutineCalendarEventRequest;
 import br.com.ascend.the_system.dto.RoutineProfileRequest;
 import br.com.ascend.the_system.dto.StatResponse;
 import br.com.ascend.the_system.exception.BadRequestException;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,6 +31,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,7 +40,6 @@ public class PlayerStatusService {
 
     private static final ZoneId APP_ZONE = ZoneId.of("America/Sao_Paulo");
     private static final int PENALTY_EXP_LOSS = 50;
-    private static final int PENALTY_COIN_FEE = 200;
     private static final String ASSISTANT_NAME = "ASCEND AI";
     private static final Comparator<User> LEADERBOARD_COMPARATOR = Comparator
             .comparingInt(User::getLevel).reversed()
@@ -76,7 +78,7 @@ public class PlayerStatusService {
                 user.getExperience(),
                 user.getNextLevelExperience(),
                 user.getDisplayedStreakDays(today),
-                user.getCoins(),
+                0,
                 buildStats(user),
                 dailyMissions,
                 completedMissionIds
@@ -118,7 +120,7 @@ public class PlayerStatusService {
                 .orElseThrow(() -> new BadRequestException("Missao invalida para o dia atual."));
 
         if (!missionCompletionRepository.existsByUser_IdAndMissionId(user.getId(), missionId)) {
-            user.addRewards(mission.experienceReward(), mission.coinReward());
+            user.addRewards(mission.experienceReward(), 0);
             user.registerRoutineActivity(today);
             User savedUser = userRepository.save(user);
             increaseStatsForMission(savedUser, mission);
@@ -167,7 +169,7 @@ public class PlayerStatusService {
         }
 
         if (!missionCompletionRepository.existsByUser_IdAndMissionId(user.getId(), missionId)) {
-            user.addRewards(mission.experienceReward(), mission.coinReward());
+            user.addRewards(mission.experienceReward(), 0);
             user.registerRoutineActivity(today);
             User savedUser = userRepository.save(user);
             increaseStatsForAdaptiveMission(savedUser, mission);
@@ -240,6 +242,10 @@ public class PlayerStatusService {
             }
             case "habito" -> increaseAttribute(user, AttributeType.SPIRIT, 1);
             case "foco" -> increaseAttribute(user, AttributeType.AGILITY, 1);
+            case "agenda" -> {
+                increaseAttribute(user, AttributeType.AGILITY, 1);
+                increaseAttribute(user, AttributeType.SPIRIT, 1);
+            }
             case "penalidade" -> increaseAttribute(user, AttributeType.AGILITY, 1);
             default -> increaseAttribute(user, AttributeType.SPIRIT, 1);
         }
@@ -264,7 +270,7 @@ public class PlayerStatusService {
             boolean completed = missionCompletionRepository.existsByUser_IdAndMissionId(user.getId(), penaltyMission.id());
 
             if (!completed) {
-                user.applyPenalty(PENALTY_EXP_LOSS, PENALTY_COIN_FEE);
+                user.applyPenalty(PENALTY_EXP_LOSS, 0);
                 userChanged = true;
             }
 
@@ -278,43 +284,43 @@ public class PlayerStatusService {
     private List<MissionResponse> buildDailyMissions(LocalDate date, User user) {
         String dateKey = date.toString();
         List<MissionResponse> trainingMissions = List.of(
-                new MissionResponse("treino-peito-triceps", "treino", "Treino - Peito e Triceps", "Obrigatoria - +1 Forca +1 Vitalidade", 75, 15, true),
-                new MissionResponse("treino-costas-biceps", "treino", "Treino - Costas e Biceps", "Obrigatoria - +1 Forca", 75, 15, true),
-                new MissionResponse("treino-pernas-core", "treino", "Treino - Pernas e Core", "Obrigatoria - +1 Vitalidade", 85, 18, true),
-                new MissionResponse("treino-cardio", "treino", "Cardio - 30 minutos", "Obrigatoria - +1 Agilidade", 60, 12, true),
-                new MissionResponse("treino-ombros", "treino", "Treino - Ombros e Abdomen", "Obrigatoria - +1 Forca +1 Agilidade", 80, 16, true),
-                new MissionResponse("treino-mobilidade", "treino", "Mobilidade e alongamento - 25 minutos", "Obrigatoria - +1 Vitalidade", 55, 10, true),
-                new MissionResponse("treino-hiit", "treino", "HIIT - 20 minutos intensos", "Obrigatoria - +1 Agilidade +1 Vitalidade", 70, 14, true),
-                new MissionResponse("treino-caminhada", "treino", "Caminhada acelerada - 45 minutos", "Obrigatoria - +1 Vitalidade", 58, 11, true)
+                new MissionResponse("treino-peito-triceps", "treino", "Treino - Peito e Triceps", "Obrigatoria - +1 Forca +1 Vitalidade", 75, 0, true),
+                new MissionResponse("treino-costas-biceps", "treino", "Treino - Costas e Biceps", "Obrigatoria - +1 Forca", 75, 0, true),
+                new MissionResponse("treino-pernas-core", "treino", "Treino - Pernas e Core", "Obrigatoria - +1 Vitalidade", 85, 0, true),
+                new MissionResponse("treino-cardio", "treino", "Cardio - 30 minutos", "Obrigatoria - +1 Agilidade", 60, 0, true),
+                new MissionResponse("treino-ombros", "treino", "Treino - Ombros e Abdomen", "Obrigatoria - +1 Forca +1 Agilidade", 80, 0, true),
+                new MissionResponse("treino-mobilidade", "treino", "Mobilidade e alongamento - 25 minutos", "Obrigatoria - +1 Vitalidade", 55, 0, true),
+                new MissionResponse("treino-hiit", "treino", "HIIT - 20 minutos intensos", "Obrigatoria - +1 Agilidade +1 Vitalidade", 70, 0, true),
+                new MissionResponse("treino-caminhada", "treino", "Caminhada acelerada - 45 minutos", "Obrigatoria - +1 Vitalidade", 58, 0, true)
         );
 
         List<MissionResponse> studyMissions = List.of(
-                new MissionResponse("estudo-algebra", "estudo", "Estudar Algebra Linear - 2h", "Diaria - +1 Inteligencia", 50, 10, false),
-                new MissionResponse("estudo-programacao", "estudo", "Revisar programacao - 90 min", "Diaria - +1 Inteligencia", 55, 10, false),
-                new MissionResponse("estudo-exercicios", "estudo", "Resolver exercicios pendentes", "Diaria - +1 Inteligencia", 45, 8, false),
-                new MissionResponse("estudo-leitura", "estudo", "Ler 20 paginas", "Diaria - +1 Espirito", 40, 8, false),
-                new MissionResponse("estudo-resumo", "estudo", "Criar um resumo de 1 pagina", "Diaria - +1 Inteligencia", 42, 8, false),
-                new MissionResponse("estudo-videoaula", "estudo", "Assistir uma videoaula e anotar insights", "Diaria - +1 Inteligencia", 48, 9, false),
-                new MissionResponse("estudo-revisao", "estudo", "Revisao ativa com flashcards - 30 min", "Diaria - +1 Inteligencia", 44, 8, false),
-                new MissionResponse("estudo-projeto", "estudo", "Avancar uma feature do projeto pessoal", "Diaria - +1 Inteligencia", 60, 12, false)
+                new MissionResponse("estudo-algebra", "estudo", "Estudar Algebra Linear - 2h", "Diaria - +1 Inteligencia", 50, 0, false),
+                new MissionResponse("estudo-programacao", "estudo", "Revisar programacao - 90 min", "Diaria - +1 Inteligencia", 55, 0, false),
+                new MissionResponse("estudo-exercicios", "estudo", "Resolver exercicios pendentes", "Diaria - +1 Inteligencia", 45, 0, false),
+                new MissionResponse("estudo-leitura", "estudo", "Ler 20 paginas", "Diaria - +1 Espirito", 40, 0, false),
+                new MissionResponse("estudo-resumo", "estudo", "Criar um resumo de 1 pagina", "Diaria - +1 Inteligencia", 42, 0, false),
+                new MissionResponse("estudo-videoaula", "estudo", "Assistir uma videoaula e anotar insights", "Diaria - +1 Inteligencia", 48, 0, false),
+                new MissionResponse("estudo-revisao", "estudo", "Revisao ativa com flashcards - 30 min", "Diaria - +1 Inteligencia", 44, 0, false),
+                new MissionResponse("estudo-projeto", "estudo", "Avancar uma feature do projeto pessoal", "Diaria - +1 Inteligencia", 60, 0, false)
         );
 
         List<MissionResponse> financeMissions = List.of(
-                new MissionResponse("financeiro-registro", "financeiro", "Registrar gastos do dia no Vault", "Diaria - +1 Espirito", 30, 5, false),
-                new MissionResponse("financeiro-saldo", "financeiro", "Conferir saldo e metas", "Diaria - +1 Espirito", 30, 5, false),
-                new MissionResponse("financeiro-reserva", "financeiro", "Separar uma pequena reserva", "Diaria - +1 Espirito", 35, 6, false),
-                new MissionResponse("financeiro-compras", "financeiro", "Revisar compras planejadas", "Diaria - +1 Espirito", 30, 5, false),
-                new MissionResponse("financeiro-corte", "financeiro", "Identificar um gasto que pode ser cortado", "Diaria - +1 Espirito", 32, 6, false),
-                new MissionResponse("financeiro-orcamento", "financeiro", "Atualizar o orcamento semanal", "Diaria - +1 Espirito", 38, 7, false),
-                new MissionResponse("financeiro-fatura", "financeiro", "Revisar fatura ou assinaturas ativas", "Diaria - +1 Espirito", 34, 6, false),
-                new MissionResponse("financeiro-meta", "financeiro", "Definir a meta financeira de amanha", "Diaria - +1 Espirito", 28, 5, false)
+                new MissionResponse("financeiro-registro", "financeiro", "Registrar gastos do dia", "Diaria - +1 Espirito", 30, 0, false),
+                new MissionResponse("financeiro-saldo", "financeiro", "Conferir saldo e metas", "Diaria - +1 Espirito", 30, 0, false),
+                new MissionResponse("financeiro-reserva", "financeiro", "Separar uma pequena reserva", "Diaria - +1 Espirito", 35, 0, false),
+                new MissionResponse("financeiro-compras", "financeiro", "Revisar compras planejadas", "Diaria - +1 Espirito", 30, 0, false),
+                new MissionResponse("financeiro-corte", "financeiro", "Identificar um gasto que pode ser cortado", "Diaria - +1 Espirito", 32, 0, false),
+                new MissionResponse("financeiro-orcamento", "financeiro", "Atualizar o orcamento semanal", "Diaria - +1 Espirito", 38, 0, false),
+                new MissionResponse("financeiro-fatura", "financeiro", "Revisar fatura ou assinaturas ativas", "Diaria - +1 Espirito", 34, 0, false),
+                new MissionResponse("financeiro-meta", "financeiro", "Definir a meta financeira de amanha", "Diaria - +1 Espirito", 28, 0, false)
         );
 
         List<MissionResponse> legendaryMissions = List.of(
-                new MissionResponse("lendaria-boss", "lendaria", "Missao Lendaria: Boss do Dia", "Especial - complete o desafio principal e receba recompensa massiva", 1_500, 350, true),
-                new MissionResponse("lendaria-combo", "lendaria", "Missao Lendaria: Combo Perfeito", "Especial - conclua treino, estudo e organizacao no mesmo ciclo", 1_750, 420, true),
-                new MissionResponse("lendaria-disciplina", "lendaria", "Missao Lendaria: Disciplina Absoluta", "Especial - execute sua prioridade mais dificil sem adiar", 1_600, 380, true),
-                new MissionResponse("lendaria-focus", "lendaria", "Missao Lendaria: Foco Monstruoso", "Especial - feche um bloco longo de concentracao profunda", 1_800, 450, true)
+                new MissionResponse("lendaria-boss", "lendaria", "Missao Lendaria: Boss do Dia", "Especial - complete o desafio principal e receba uma grande quantidade de EXP", 1_500, 0, true),
+                new MissionResponse("lendaria-combo", "lendaria", "Missao Lendaria: Combo Perfeito", "Especial - conclua treino, estudo e organizacao no mesmo ciclo", 1_750, 0, true),
+                new MissionResponse("lendaria-disciplina", "lendaria", "Missao Lendaria: Disciplina Absoluta", "Especial - execute sua prioridade mais dificil sem adiar", 1_600, 0, true),
+                new MissionResponse("lendaria-focus", "lendaria", "Missao Lendaria: Foco Monstruoso", "Especial - feche um bloco longo de concentracao profunda", 1_800, 0, true)
         );
 
         List<MissionResponse> dailyMissions = new ArrayList<>();
@@ -330,9 +336,9 @@ public class PlayerStatusService {
 
     private List<MissionResponse> buildPenaltyMissions() {
         return List.of(
-                new MissionResponse("penalidade-recuperacao", "penalidade", "Penalty Quest: rotina incompleta", "Obrigatoria - conclua para evitar -50 EXP e taxa de 200 moedas", 25, 0, true),
-                new MissionResponse("penalidade-reinicio", "penalidade", "Penalty Quest: recompor disciplina", "Obrigatoria - execute a tarefa para evitar -50 EXP e taxa de 200 moedas", 30, 0, true),
-                new MissionResponse("penalidade-ajuste", "penalidade", "Penalty Quest: corrigir falha do ciclo", "Obrigatoria - feche a pendencia hoje para evitar -50 EXP e taxa de 200 moedas", 28, 0, true)
+                new MissionResponse("penalidade-recuperacao", "penalidade", "Penalty Quest: rotina incompleta", "Obrigatoria - conclua para evitar -50 EXP", 25, 0, true),
+                new MissionResponse("penalidade-reinicio", "penalidade", "Penalty Quest: recompor disciplina", "Obrigatoria - execute a tarefa para evitar -50 EXP", 30, 0, true),
+                new MissionResponse("penalidade-ajuste", "penalidade", "Penalty Quest: corrigir falha do ciclo", "Obrigatoria - feche a pendencia hoje para evitar -50 EXP", 28, 0, true)
         );
     }
 
@@ -371,11 +377,18 @@ public class PlayerStatusService {
     }
 
     private AdaptivePlan buildAdaptivePlan(LocalDate date, User user, PlannerProfile profile) {
-        int dailyMinutes = Math.max(30, profile.availableMinutesPerDay());
+        int dailyMinutes = Math.max(30, profile.availableMinutesForDate(date));
         int streak = user.getDisplayedStreakDays(date);
         List<String> activeAreas = profile.activeAreas();
         List<AdaptiveMissionResponse> dailyMissions = new ArrayList<>();
         int dailyMissionTarget = Math.min(activeAreas.size(), profile.dailyMissionTarget(streak));
+        PlannerEvent todayEvent = profile.primaryEventOn(date);
+        PlannerEvent nextEvent = profile.nextImportantEvent(date, 7);
+
+        if (todayEvent != null) {
+            dailyMissions.add(createEventMission(date, todayEvent, profile, true));
+            dailyMissionTarget = Math.max(1, dailyMissionTarget - 1);
+        }
 
         String topArea = activeAreas.get(0);
         dailyMissions.add(createAdaptiveMission(topArea, "daily", date, 11, true, dailyMinutes, streak, profile));
@@ -391,6 +404,9 @@ public class PlayerStatusService {
         }
 
         List<AdaptiveMissionResponse> weeklyMissions = new ArrayList<>();
+        if (nextEvent != null && !nextEvent.date().isEqual(date)) {
+            weeklyMissions.add(createEventMission(date, nextEvent, profile, false));
+        }
         for (int index = 0; index < Math.min(3, activeAreas.size()); index++) {
             weeklyMissions.add(createAdaptiveMission(activeAreas.get(index), "weekly", date, 41 + (index * 5), index == 0, dailyMinutes, streak, profile));
         }
@@ -403,7 +419,7 @@ public class PlayerStatusService {
         String primaryGoal = profile.primaryGoalLabel();
         String priorityLabel = profile.priorityLabel();
         String summary = "Plano montado para transformar " + primaryGoal + " em execucao consistente, respeitando "
-                + profile.availableMinutesPerDay() + " min livres por dia, ritmo " + profile.executionRhythmLabel(streak)
+                + dailyMinutes + " min livres hoje, ritmo " + profile.executionRhythmLabel(streak)
                 + " e priorizando " + priorityLabel + ".";
         String adaptation = buildAdaptationNote(profile, streak, dailyMissionTarget);
 
@@ -411,8 +427,15 @@ public class PlayerStatusService {
         insights.add("Prioridade central: " + priorityLabel + ".");
         insights.add("Ritmo tatico: " + profile.executionRhythmLabel(streak) + " com energia " + profile.energyPatternLabel() + ".");
         insights.add("Motivador dominante: " + profile.motivationProfileLabel() + ".");
+        insights.add("Janela de foco escolhida: " + profile.deepWorkPreferenceLabel() + " com pausas " + profile.breakStyleLabel() + ".");
+        insights.add("Fase da rotina: " + profile.routinePhaseLabel() + " e consistencia " + profile.consistencyLevelLabel() + ".");
         insights.add("Treino lido pela IA: " + profile.trainingSummary() + ".");
         insights.add("Bloqueio principal monitorado: " + profile.obstacleLabel() + ".");
+        if (todayEvent != null) {
+            insights.add("Evento critico hoje: " + todayEvent.shortLabel() + ".");
+        } else if (nextEvent != null) {
+            insights.add("Proximo marco em agenda: " + nextEvent.shortLabel() + ".");
+        }
 
         return new AdaptivePlan(
                 "Missoes inteligentes para " + primaryGoal,
@@ -441,11 +464,6 @@ public class PlayerStatusService {
             case "monthly" -> 180;
             case "weekly" -> 95;
             default -> 45;
-        };
-        int coinBase = switch (cadence) {
-            case "monthly" -> 60;
-            case "weekly" -> 28;
-            default -> 12;
         };
         int streakBonus = Math.min(20, streak * 2);
         int timeFactor = Math.max(0, Math.min(30, (dailyMinutes - 60) / 10));
@@ -522,7 +540,7 @@ public class PlayerStatusService {
                 title,
                 description,
                 rewardBase + streakBonus + timeFactor + intensityBonus + (required ? 12 : 0) + (difficultyBoost * 18),
-                coinBase + Math.max(0, difficultyBoost * 12) + (required ? 6 : 0),
+                0,
                 required,
                 cadence,
                 pillar,
@@ -536,7 +554,7 @@ public class PlayerStatusService {
         int focusMinutes = Math.min(90, Math.max(20, profile.adjustMinutesForEnergy(dailyMinutes / 2)));
         String modeLabel = switch (profile.motivationProfile()) {
             case "desafio" -> "Boss room de foco";
-            case "recompensa" -> "Sprint premium de foco";
+            case "progresso-rapido" -> "Sprint premium de foco";
             case "disciplina" -> "Guardiao de foco";
             default -> "Dungeon de foco profundo";
         };
@@ -547,7 +565,7 @@ public class PlayerStatusService {
                 "Diaria - execute " + focusMinutes + " min sem interrupcao na prioridade " + profile.priorityLabel()
                         + " usando um ritual " + profile.focusRitualLabel() + ".",
                 40 + Math.min(20, streak * 2) + (focusMinutes / 5) + profile.intensityBonus(),
-                10 + (focusMinutes / 15),
+                0,
                 true,
                 "daily",
                 "Foco",
@@ -575,6 +593,34 @@ public class PlayerStatusService {
                 "leve",
                 "Missao de seguranca para retomar ritmo quando a rotina oscila.",
                 true
+        );
+    }
+
+    private AdaptiveMissionResponse createEventMission(LocalDate date, PlannerEvent event, PlannerProfile profile, boolean actionable) {
+        boolean today = event.date().isEqual(date);
+        String cadence = today ? "daily" : "weekly";
+        String descriptionPrefix = today ? "Diaria" : "Semanal";
+        String title = today
+                ? "Agenda blindada: " + event.title()
+                : "Preparar evento: " + event.title();
+        String description = descriptionPrefix + " - "
+                + (today
+                ? "proteger horario, materiais e transicao para " + event.shortLabel() + "."
+                : "deixar pronto o necessario para " + event.shortLabel() + " sem disputar energia com as prioridades-base.");
+
+        return new AdaptiveMissionResponse(
+                "adaptive-agenda-" + rotationWeight(event.title() + event.date(), date, 151) + "-" + date,
+                "agenda",
+                title,
+                description,
+                today ? 58 + profile.intensityBonus() : 108 + profile.intensityBonus(),
+                0,
+                today,
+                cadence,
+                "Agenda",
+                today ? "medio" : "alto",
+                "Transforma compromisso importante em bloco protegido, reduzindo esquecimento e atrito.",
+                actionable
         );
     }
 
@@ -630,6 +676,9 @@ public class PlayerStatusService {
     }
 
     private String buildAdaptationNote(PlannerProfile profile, int streak, int dailyMissionTarget) {
+        if (profile.hasImportantEventToday()) {
+            return "Evento importante detectado hoje: reorganizei a carga para proteger sua agenda, reduzir conflito de horarios e manter o foco no essencial.";
+        }
         if (profile.requiresRecoveryMission(streak) && profile.energyProfile().equals("baixa")) {
             return "Sinal de desgaste detectado: reduzi a friccao, mantive o foco nas frentes criticas e inclui uma missao de recuperacao para preservar consistencia.";
         }
@@ -649,6 +698,7 @@ public class PlayerStatusService {
             case "saude" -> "Saude";
             case "projeto" -> "Projetos";
             case "foco" -> "Foco";
+            case "agenda" -> "Agenda";
             default -> "Habitos";
         };
     }
@@ -676,6 +726,9 @@ public class PlayerStatusService {
             String routineSummary,
             String primaryGoals,
             String currentPriorities,
+            String primaryFocus,
+            String routinePhase,
+            String consistencyLevel,
             String studyFocus,
             String workFocus,
             String healthFocus,
@@ -685,10 +738,13 @@ public class PlayerStatusService {
             int availableMinutesPerDay,
             String energyPattern,
             String motivationStyle,
+            String deepWorkPreference,
+            String breakStyle,
             List<String> workoutDays,
             String bodyType,
             String trainingGoal,
-            String trainingLevel
+            String trainingLevel,
+            List<PlannerEvent> keyEvents
     ) {
         private static PlannerProfile from(RoutineProfileRequest request) {
             if (request == null) {
@@ -699,6 +755,9 @@ public class PlayerStatusService {
                     safe(request.routineSummary(), "Quero estruturar melhor minha rotina."),
                     safe(request.primaryGoals(), "Construir consistencia e evoluir nas metas principais."),
                     safe(request.currentPriorities(), request.primaryGoals()),
+                    safe(request.primaryFocus(), "equilibrio"),
+                    safe(request.routinePhase(), "construir-base"),
+                    safe(request.consistencyLevel(), "media"),
                     safe(request.studyFocus(), ""),
                     safe(request.workFocus(), ""),
                     safe(request.healthFocus(), ""),
@@ -708,10 +767,13 @@ public class PlayerStatusService {
                     request.availableMinutesPerDay() > 0 ? request.availableMinutesPerDay() : 90,
                     safe(request.energyPattern(), "media"),
                     safe(request.motivationStyle(), "progressao visivel"),
+                    safe(request.deepWorkPreference(), "manha"),
+                    safe(request.breakStyle(), "pomodoro"),
                     sanitizeWorkoutDays(request.workoutDays()),
                     safe(request.bodyType(), "mesomorfo"),
                     safe(request.trainingGoal(), "hipertrofia"),
-                    safe(request.trainingLevel(), "iniciante")
+                    safe(request.trainingLevel(), "iniciante"),
+                    sanitizeEvents(request.keyEvents())
             );
         }
 
@@ -720,6 +782,9 @@ public class PlayerStatusService {
                     "Quero organizar melhor meus dias.",
                     "Criar consistencia entre trabalho, estudos e saude.",
                     "Disciplina e progresso constante.",
+                    "equilibrio",
+                    "construir-base",
+                    "media",
                     "",
                     "",
                     "",
@@ -729,10 +794,13 @@ public class PlayerStatusService {
                     90,
                     "media",
                     "progressao visivel",
+                    "manha",
+                    "pomodoro",
                     List.of("segunda", "quarta", "sexta"),
                     "mesomorfo",
                     "hipertrofia",
-                    "iniciante"
+                    "iniciante",
+                    List.of()
             );
         }
 
@@ -752,9 +820,28 @@ public class PlayerStatusService {
                     .toList();
         }
 
+        private static List<PlannerEvent> sanitizeEvents(List<RoutineCalendarEventRequest> events) {
+            if (events == null || events.isEmpty()) {
+                return List.of();
+            }
+
+            return events.stream()
+                    .map(PlannerEvent::from)
+                    .filter(Objects::nonNull)
+                    .sorted(Comparator.comparing(PlannerEvent::date)
+                            .thenComparing(event -> event.startTime() == null ? LocalTime.MAX : event.startTime())
+                            .thenComparing(Comparator.comparingInt(PlannerEvent::priority).reversed()))
+                    .toList();
+        }
+
         private List<String> activeAreas() {
             Set<String> areas = new LinkedHashSet<>();
             String combined = normalize(primaryGoals + " " + currentPriorities + " " + routineSummary);
+            String prioritizedArea = primaryFocusArea();
+
+            if (prioritizedArea != null) {
+                areas.add(prioritizedArea);
+            }
 
             if (!studyFocus.isBlank() || contains(combined, "estud", "faculd", "curso", "prova", "aprend", "leitura")) {
                 areas.add("estudo");
@@ -781,6 +868,17 @@ public class PlayerStatusService {
 
         private String primaryGoalLabel() {
             return firstMeaningful(primaryGoals);
+        }
+
+        private String primaryFocusArea() {
+            return switch (normalize(primaryFocus)) {
+                case "estudo" -> "estudo";
+                case "trabalho" -> "trabalho";
+                case "saude", "academia", "treino" -> "saude";
+                case "projeto" -> "projeto";
+                case "organizacao", "disciplina", "rotina" -> "habito";
+                default -> null;
+            };
         }
 
         private String priorityLabel() {
@@ -815,8 +913,8 @@ public class PlayerStatusService {
             if (contains(combined, "desafio", "compet", "boss", "meta agress")) {
                 return "desafio";
             }
-            if (contains(combined, "recomp", "premio", "moeda", "lazer")) {
-                return "recompensa";
+            if (contains(combined, "resultado", "progresso", "visual", "rapido")) {
+                return "progresso-rapido";
             }
             if (contains(combined, "disciplina", "constan", "ritual", "habito")) {
                 return "disciplina";
@@ -827,9 +925,43 @@ public class PlayerStatusService {
         private String motivationProfileLabel() {
             return switch (motivationProfile()) {
                 case "desafio" -> "desafio curto e mensuravel";
-                case "recompensa" -> "recompensa visivel e rapida";
+                case "progresso-rapido" -> "progresso visivel e rapido";
                 case "disciplina" -> "disciplina e repeticao guiada";
                 default -> "progresso visivel";
+            };
+        }
+
+        private String deepWorkPreferenceLabel() {
+            return switch (normalize(deepWorkPreference)) {
+                case "manha" -> "pela manha";
+                case "tarde" -> "na tarde";
+                case "noite" -> "a noite";
+                default -> "em janela flexivel";
+            };
+        }
+
+        private String breakStyleLabel() {
+            return switch (normalize(breakStyle)) {
+                case "micro-pausas" -> "micro-pausas";
+                case "blocos-longos" -> "blocos longos";
+                default -> "pomodoro";
+            };
+        }
+
+        private String routinePhaseLabel() {
+            return switch (normalize(routinePhase)) {
+                case "recuperar-ritmo" -> "recuperar ritmo";
+                case "acelerar" -> "acelerar entregas";
+                case "manter" -> "manter consistencia";
+                default -> "construir base";
+            };
+        }
+
+        private String consistencyLevelLabel() {
+            return switch (normalize(consistencyLevel)) {
+                case "alta" -> "alta";
+                case "baixa" -> "baixa";
+                default -> "media";
             };
         }
 
@@ -858,6 +990,9 @@ public class PlayerStatusService {
         private int dailyMissionTarget(int streak) {
             int target = availableMinutesPerDay >= 150 ? 4 : availableMinutesPerDay >= 80 ? 3 : 2;
             if (energyProfile().equals("baixa")) {
+                target--;
+            }
+            if (normalize(consistencyLevel).equals("baixa") || normalize(routinePhase).equals("recuperar-ritmo")) {
                 target--;
             }
             if (streak >= 6 && energyProfile().equals("alta")) {
@@ -899,10 +1034,46 @@ public class PlayerStatusService {
             return workoutDaysLabel() + ", objetivo " + trainingGoalLabel() + ", nivel " + trainingLevel + " e biotipo " + bodyType + ".";
         }
 
+        private int availableMinutesForDate(LocalDate date) {
+            int busyMinutes = keyEvents.stream()
+                    .filter(event -> event.date().isEqual(date))
+                    .mapToInt(PlannerEvent::durationMinutes)
+                    .sum();
+
+            if (busyMinutes <= 0) {
+                return availableMinutesPerDay;
+            }
+
+            return Math.max(30, availableMinutesPerDay - Math.min(90, busyMinutes));
+        }
+
+        private PlannerEvent primaryEventOn(LocalDate date) {
+            return keyEvents.stream()
+                    .filter(event -> event.date().isEqual(date))
+                    .sorted(Comparator.comparingInt(PlannerEvent::priority).reversed()
+                            .thenComparing(event -> event.startTime() == null ? LocalTime.MAX : event.startTime()))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        private PlannerEvent nextImportantEvent(LocalDate date, int horizonDays) {
+            LocalDate maxDate = date.plusDays(Math.max(0, horizonDays));
+            return keyEvents.stream()
+                    .filter(event -> !event.date().isBefore(date) && !event.date().isAfter(maxDate))
+                    .sorted(Comparator.comparing(PlannerEvent::date)
+                            .thenComparing(Comparator.comparingInt(PlannerEvent::priority).reversed()))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        private boolean hasImportantEventToday() {
+            return keyEvents.stream().anyMatch(event -> event.date().isEqual(LocalDate.now(APP_ZONE)));
+        }
+
         private String focusRitualLabel() {
             return switch (motivationProfile()) {
                 case "desafio" -> "de desafio";
-                case "recompensa" -> "de recompensa";
+                case "progresso-rapido" -> "de progresso rapido";
                 case "disciplina" -> "de disciplina";
                 default -> "de progresso";
             };
@@ -941,6 +1112,71 @@ public class PlayerStatusService {
 
         private static String normalize(String value) {
             return value == null ? "" : value.toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private record PlannerEvent(
+            String title,
+            String category,
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime,
+            String notes,
+            int priority
+    ) {
+        private static PlannerEvent from(RoutineCalendarEventRequest request) {
+            if (request == null || request.title() == null || request.title().isBlank()) {
+                return null;
+            }
+
+            LocalDate parsedDate;
+            try {
+                parsedDate = LocalDate.parse(request.date());
+            } catch (Exception ignored) {
+                return null;
+            }
+
+            LocalTime parsedStart = parseTime(request.startTime());
+            LocalTime parsedEnd = parseTime(request.endTime());
+            if (parsedStart != null && parsedEnd != null && parsedEnd.isBefore(parsedStart)) {
+                parsedEnd = parsedStart.plusHours(1);
+            }
+
+            return new PlannerEvent(
+                    request.title().trim(),
+                    safeText(request.category(), "Compromisso"),
+                    parsedDate,
+                    parsedStart,
+                    parsedEnd,
+                    safeText(request.notes(), ""),
+                    Math.max(1, Math.min(3, request.priority()))
+            );
+        }
+
+        private int durationMinutes() {
+            if (startTime == null || endTime == null) {
+                return 0;
+            }
+            return Math.max(0, (endTime.toSecondOfDay() - startTime.toSecondOfDay()) / 60);
+        }
+
+        private String shortLabel() {
+            return title + " em " + date + (startTime == null ? "" : " as " + startTime);
+        }
+
+        private static LocalTime parseTime(String value) {
+            if (value == null || value.isBlank()) {
+                return null;
+            }
+            try {
+                return LocalTime.parse(value.trim());
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+
+        private static String safeText(String value, String fallback) {
+            return value == null || value.isBlank() ? fallback : value.trim();
         }
     }
 }

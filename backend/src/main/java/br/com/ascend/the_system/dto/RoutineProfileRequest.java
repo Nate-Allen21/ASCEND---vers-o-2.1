@@ -6,6 +6,9 @@ public record RoutineProfileRequest(
         String routineSummary,
         String primaryGoals,
         String currentPriorities,
+        String primaryFocus,
+        String routinePhase,
+        String consistencyLevel,
         String studyFocus,
         String workFocus,
         String healthFocus,
@@ -15,9 +18,12 @@ public record RoutineProfileRequest(
         int availableMinutesPerDay,
         String energyPattern,
         String motivationStyle,
+        String deepWorkPreference,
+        String breakStyle,
         List<String> workoutDays,
         String bodyType,
         String trainingGoal,
-        String trainingLevel
+        String trainingLevel,
+        List<RoutineCalendarEventRequest> keyEvents
 ) {
 }

@@ -36,7 +36,32 @@ ascend-2/
 
 ## Running Locally
 
-### 1. Start the backend
+### 1. Install dependencies
+
+From the project root:
+
+```bash
+npm install
+```
+
+### 2. Start frontend and backend together
+
+From the project root:
+
+```bash
+npm run dev
+```
+
+This starts:
+
+- Vite serving the frontend at `http://localhost:5173`
+- The Spring Boot backend through `start-backend.ps1`
+
+The frontend keeps using the existing API auto-discovery logic, so it can connect to the backend on `8082`, `8081`, or `8080`.
+
+### 3. Backend only
+
+If you want to run just the API, use the existing backend flow.
 
 From the `backend` folder:
 
@@ -58,9 +83,15 @@ http://localhost:8082
 
 If the preferred port is busy, `start-backend.ps1` attempts fallback ports automatically.
 
-### 2. Open the frontend
+### 4. Frontend only
 
-Open `frontend/index.html` in your browser, or serve the `frontend` folder with any static server of your choice.
+If you only want the frontend dev server:
+
+```bash
+npm run dev:frontend
+```
+
+You can also still open `frontend/index.html` directly in the browser or serve the folder with any static server.
 
 ## Database Configuration
 

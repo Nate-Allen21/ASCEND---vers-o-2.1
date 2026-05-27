@@ -1,678 +1,519 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASCEND - Rotina</title>
-
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
-  <link href="css/style.css?v=20260429-2305" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCEND</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
-
 <body>
-<a class="skip-link" href="#conteudo-principal">Pular para o conteudo principal</a>
+  <section id="auth-screen" class="auth-shell">
+    <div class="auth-showcase feature-panel" aria-hidden="true">
+      <div class="auth-showcase-orbit"></div>
+      <p class="auth-showcase-kicker">DOUBLE DUNGEON // ASCEND PROTOCOL</p>
+      <h2>Desperte o seu sistema.</h2>
+      <p>
+        Uma interface de rotina inspirada em solo leveling: status em tempo real,
+        missoes diarias, ranking, loja, inventario e evolucao visivel a cada ciclo.
+      </p>
 
-<section class="auth-screen" id="auth-screen" aria-labelledby="auth-title" aria-hidden="false">
-  <div class="auth-showcase" aria-hidden="true">
-    <span class="auth-showcase-kicker">ASCEND METHOD</span>
-    <h2>Um sistema pessoal com presenca de produto premium.</h2>
-    <p>Planeje sua rotina, acompanhe progresso e transforme consistencia em evolucao com uma interface mais refinada e clara.</p>
-    <div class="auth-showcase-orbit"></div>
-    <div class="auth-showcase-grid">
-      <div class="auth-showcase-card">
-        <strong>Clareza</strong>
-        <span>Dashboard mais limpo para treino, estudo e missoes.</span>
+      <div class="auth-showcase-grid">
+        <article class="auth-showcase-card">
+          <strong>Missoes adaptativas</strong>
+          <span>Seu dia vira uma raid com objetivos claros e recompensa imediata.</span>
+        </article>
+        <article class="auth-showcase-card">
+          <strong>Progressao viva</strong>
+          <span>Nivel, streak, atributos e EXP atualizados como um painel de hunter.</span>
+        </article>
+        <article class="auth-showcase-card">
+          <strong>Foco em combate</strong>
+          <span>Pomodoro, planner e treino unidos em uma unica central de evolucao.</span>
+        </article>
       </div>
-      <div class="auth-showcase-card">
-        <strong>Ritmo</strong>
-        <span>Indicadores, recompensas e foco diario em um fluxo mais elegante.</span>
-      </div>
-      <div class="auth-showcase-card">
-        <strong>Presenca</strong>
-        <span>Visual sofisticado com contraste melhor e hierarquia mais forte.</span>
-      </div>
-    </div>
-  </div>
-  <div class="auth-panel">
-    <div class="ascend-logo auth-logo" aria-label="ASCEND, sistema de evolucao pessoal">
-      ASCEND
-      <span>SISTEMA DE EVOLUCAO PESSOAL</span>
     </div>
 
-    <div class="auth-tabs" role="tablist" aria-label="Acesso ao sistema">
-      <button class="auth-tab active" id="tab-login" type="button" role="tab" aria-selected="true" aria-controls="login-form" tabindex="0">Login</button>
-      <button class="auth-tab" id="tab-register" type="button" role="tab" aria-selected="false" aria-controls="register-form" tabindex="-1">Cadastro</button>
-    </div>
-
-    <form class="auth-form" id="login-form" role="tabpanel" aria-labelledby="tab-login" aria-hidden="false">
-      <h1 class="auth-title" id="auth-title">Acesse sua rotina</h1>
-      <label class="form-label" for="login-email">E-mail</label>
-      <input class="auth-input" id="login-email" name="email" type="email" autocomplete="email" required />
-
-      <label class="form-label" for="login-password">Senha</label>
-      <input class="auth-input" id="login-password" name="password" type="password" autocomplete="current-password" required />
-
-      <button class="auth-submit" type="submit">Entrar</button>
-    </form>
-
-    <form class="auth-form d-none" id="register-form" role="tabpanel" aria-labelledby="tab-register" aria-hidden="true" hidden>
-      <h1 class="auth-title" id="register-title">Crie sua conta</h1>
-      <label class="form-label" for="register-name">Nome</label>
-      <input class="auth-input" id="register-name" name="name" type="text" autocomplete="name" minlength="2" required />
-
-      <label class="form-label" for="register-email">E-mail</label>
-      <input class="auth-input" id="register-email" name="email" type="email" autocomplete="email" required />
-
-      <label class="form-label" for="register-password">Senha</label>
-      <input class="auth-input" id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
-
-      <button class="auth-submit" type="submit">Cadastrar e entrar</button>
-    </form>
-
-    <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-  </div>
-</section>
-
-<div class="page-wrap app-shell d-none" id="app-shell" aria-hidden="true">
-  <header class="ascend-topbar">
-    <div class="topbar-brand">
-      <div class="ascend-logo" aria-label="ASCEND, sistema de evolucao pessoal">
-        ASCEND
-        <span>SISTEMA DE EVOLUCAO PESSOAL</span>
-      </div>
-      <p class="topbar-copy">Rotina, foco e progresso organizados como um produto de alto nivel.</p>
-    </div>
-
-    <div class="topbar-actions" aria-label="Resumo do usuario">
-      <span class="streak-badge" id="streak-badge" aria-label="Sequencia atual: 0 dias">
-        <i class="bi bi-fire" aria-hidden="true"></i>
-        <span id="streak-val">0</span> DIAS
-      </span>
-      <span class="coins-badge" id="coins-badge" aria-label="Moedas atuais: 0">
-        <i class="bi bi-coin" aria-hidden="true"></i>
-        <span id="coins-val">0</span>
-      </span>
-      <button class="btn-timer" id="btn-theme-toggle" type="button" aria-pressed="false" aria-label="Ativar modo claro">
-        <i class="bi bi-sun" aria-hidden="true"></i> Tema
-      </button>
-      <button class="btn-timer active" id="btn-toggle-popup" type="button" aria-label="Abrir notificacoes do sistema" aria-controls="system-popup" aria-expanded="false">
-        <i class="bi bi-bell" aria-hidden="true"></i>
-      </button>
-      <button class="btn-timer" id="btn-logout" type="button">
-        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
-      </button>
-    </div>
-  </header>
-
-  <div class="d-flex">
-    <aside class="sidebar" aria-label="Menu principal">
-      <nav>
-        <div class="sidebar-header">
-          <span class="sidebar-eyebrow">CONTROL CENTER</span>
-          <p>Gerencie sua evolucao diaria com um painel mais refinado.</p>
+    <div class="auth-card feature-panel">
+      <div class="auth-brand">
+        <img src="/assets/ascend-ai-avatar.png" alt="ASCEND AI" class="auth-brand-avatar">
+        <div>
+          <p class="feature-kicker">ASCEND SYSTEM</p>
+          <h1 class="feature-title">Entre no sistema</h1>
+          <p class="feature-copy">Autenticacao, progresso, missoes e rotina inteligente em um unico fluxo.</p>
         </div>
-        <div class="nav-section-label">NAVEGACAO</div>
+      </div>
 
-        <a href="#view-status" class="sidebar-link active" aria-current="page" data-view="status">
-          <i class="bi bi-person-badge" aria-hidden="true"></i> Status
-        </a>
-        <a href="#view-missions" class="sidebar-link" data-view="missions">
-          <i class="bi bi-list-check" aria-hidden="true"></i> Missoes
-        </a>
-        <a href="#view-training" class="sidebar-link" data-view="training">
-          <i class="bi bi-lightning-charge" aria-hidden="true"></i> Treino
-        </a>
-        <a href="#view-studies" class="sidebar-link" data-view="studies">
-          <i class="bi bi-book" aria-hidden="true"></i> Estudos
-        </a>
+      <div class="auth-tabs" role="tablist" aria-label="Autenticacao">
+        <button id="tab-login" class="sidebar-link active" type="button" role="tab" aria-selected="true">Entrar</button>
+        <button id="tab-register" class="sidebar-link" type="button" role="tab" aria-selected="false" tabindex="-1">Criar conta</button>
+      </div>
 
-        <div class="nav-section-label mt-4">ECONOMIA</div>
+      <p id="auth-message" class="feature-copy" aria-live="polite"></p>
 
-        <a href="#view-vault" class="sidebar-link" data-view="vault">
-          <i class="bi bi-safe2" aria-hidden="true"></i> The Vault
-        </a>
-        <a href="#view-shop" class="sidebar-link" data-view="shop">
-          <i class="bi bi-shop" aria-hidden="true"></i> Loja
-        </a>
-        <a href="#view-inventory" class="sidebar-link" data-view="inventory">
-          <i class="bi bi-backpack2" aria-hidden="true"></i> Inventario
-        </a>
+      <form id="login-form" class="auth-form" aria-hidden="false">
+        <label class="form-label" for="login-email">E-mail</label>
+        <input id="login-email" class="form-control" name="email" type="email" placeholder="voce@email.com" required>
 
-        <div class="nav-section-label mt-4">SISTEMA</div>
+        <label class="form-label mt-3" for="login-password">Senha</label>
+        <input id="login-password" class="form-control" name="password" type="password" placeholder="Sua senha" required>
 
-        <a href="#view-achievements" class="sidebar-link" data-view="achievements">
-          <i class="bi bi-trophy" aria-hidden="true"></i> Conquistas
-        </a>
-        <a href="#view-ranking" class="sidebar-link" data-view="ranking">
-          <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Ranking
-        </a>
+        <button class="btn-complete mt-4" type="submit">Entrar</button>
+      </form>
 
-        <div class="sidebar-footer">
-          <span class="sidebar-footer-label">Premium Flow</span>
-          <strong>Consistencia antes de intensidade.</strong>
+      <form id="register-form" class="auth-form d-none" hidden aria-hidden="true">
+        <label class="form-label" for="register-name">Nome</label>
+        <input id="register-name" class="form-control" name="name" type="text" placeholder="Seu nome" required>
+
+        <label class="form-label mt-3" for="register-email">E-mail</label>
+        <input id="register-email" class="form-control" name="email" type="email" placeholder="voce@email.com" required>
+
+        <label class="form-label mt-3" for="register-password">Senha</label>
+        <input id="register-password" class="form-control" name="password" type="password" placeholder="Crie uma senha" required>
+
+        <button class="btn-complete mt-4" type="submit">Criar conta</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="app-shell" class="d-none" aria-hidden="true">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <p class="sidebar-eyebrow">System Core</p>
+        <div class="sidebar-brand">
+          <p class="feature-kicker">ASCEND</p>
+          <h2 class="feature-title">Painel</h2>
         </div>
+        <p class="feature-copy">Seu hub de evolucao diaria com status, quests e recompensas.</p>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegacao principal">
+        <a href="#" class="sidebar-link active" data-view="overview" aria-current="page"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>Overview</span></a>
+        <a href="#" class="sidebar-link" data-view="planner"><i class="bi bi-stars" aria-hidden="true"></i><span>Planner</span></a>
+        <a href="#" class="sidebar-link" data-view="shop"><i class="bi bi-bag-fill" aria-hidden="true"></i><span>Loja</span></a>
+        <a href="#" class="sidebar-link" data-view="vault"><i class="bi bi-safe-fill" aria-hidden="true"></i><span>Vault</span></a>
+        <a href="#" class="sidebar-link" data-view="inventory"><i class="bi bi-box-seam-fill" aria-hidden="true"></i><span>Inventario</span></a>
+        <a href="#" class="sidebar-link" data-view="achievements"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>Conquistas</span></a>
+        <a href="#" class="sidebar-link" data-view="ranking"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i><span>Ranking</span></a>
       </nav>
+
+      <div class="sidebar-actions">
+        <button id="btn-theme-toggle" class="btn-complete" type="button">Tema</button>
+        <button id="btn-toggle-popup" class="btn-complete" type="button" aria-expanded="false">Popup</button>
+        <button id="btn-logout" class="btn-complete" type="button">Sair</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-footer-label">Shadow Archive</p>
+        <strong>Foque, complete, evolua.</strong>
+      </div>
     </aside>
 
-    <main class="main-content" id="conteudo-principal" tabindex="-1">
-      <section class="app-view active" id="view-status" data-view-panel="status" aria-label="Painel de status">
-        <section class="system-banner mb-3" aria-label="Resumo do sistema">
-          <div class="row g-3">
-            <div class="col-xl-4">
-              <article class="system-summary-card">
-                <div class="system-summary-kicker">HUNTER PROFILE</div>
-                <h2 class="system-summary-title">The System</h2>
-                <p class="system-summary-copy">Transforme treino, estudo, responsabilidades e financas em progressao diaria com rank, atributos e economia.</p>
-                <div class="system-chip-row">
-                  <span class="system-chip">Rank <strong id="banner-rank">E</strong></span>
-                  <span class="system-chip">Streak <strong id="banner-streak">0</strong></span>
-                  <span class="system-chip">Vault <strong id="banner-coins">0</strong></span>
-                </div>
-              </article>
-            </div>
-            <div class="col-xl-5">
-              <article class="system-summary-card">
-                <div class="system-summary-kicker">FOUR PILLARS</div>
-                <div class="pillar-grid" role="list" aria-label="Pilares de progresso">
-                  <div class="pillar-card pillar-fitness" role="listitem">
-                    <span class="pillar-label">Treino</span>
-                    <strong>Forca + Vitalidade</strong>
-                  </div>
-                  <div class="pillar-card pillar-study" role="listitem">
-                    <span class="pillar-label">Estudos</span>
-                    <strong>Inteligencia</strong>
-                  </div>
-                  <div class="pillar-card pillar-duty" role="listitem">
-                    <span class="pillar-label">Rotina</span>
-                    <strong>Agilidade</strong>
-                  </div>
-                  <div class="pillar-card pillar-spirit" role="listitem">
-                    <span class="pillar-label">Espirito</span>
-                    <strong>Social + Igreja</strong>
-                  </div>
-                </div>
-              </article>
-            </div>
-            <div class="col-xl-3">
-              <article class="system-summary-card penalty-card">
-                <div class="system-summary-kicker">SYSTEM ALERT</div>
-                <h2 class="system-summary-title system-summary-title--danger">Penalty Quest</h2>
-                <p class="system-summary-copy">Quando a penalty quest nao e concluida, o jogador perde EXP e ainda precisa pagar uma taxa fixa de 200 moedas no ciclo seguinte.</p>
-                <div class="debuff-pill">
-                  <i class="bi bi-exclamation-diamond" aria-hidden="true"></i>
-                  <span>Falha diaria agora custa -50 EXP e -200 moedas ate a recuperacao acontecer.</span>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <div class="row g-3 mb-3">
-          <section class="col-lg-7" aria-labelledby="status-title">
-            <h1 class="section-title" id="status-title">Janela de status</h1>
-
-            <div class="player-card">
-              <div class="d-flex align-items-center gap-3 mb-4">
-                <div class="player-avatar" aria-hidden="true">
-                  <i class="bi bi-shield-shaded"></i>
-                </div>
-                <div>
-                  <div class="player-name" id="player-name">Novo usuario</div>
-                  <div class="player-handle" id="player-handle">@usuario | Nivel <span id="player-level">1</span></div>
-                </div>
-                <div class="ms-auto">
-                  <div class="rank-badge rank-e" id="rank-badge" aria-label="Rank E">E</div>
-                </div>
-              </div>
-
-              <div class="mb-1 d-flex justify-content-between">
-                <span class="exp-label">EXP</span>
-                <span class="exp-label" id="exp-label">0 / 1000</span>
-              </div>
-              <div class="exp-bar-wrap mb-4" id="exp-progress" role="progressbar" aria-label="Progresso de experiencia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="exp-label">
-                <div class="exp-bar-fill" id="exp-bar" data-progress="0"></div>
-              </div>
-
-              <div class="status-subgrid mb-4" role="list" aria-label="Resumo tatico">
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">Classe</span>
-                  <strong>Solo Routine Hunter</strong>
-                </div>
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">Core Loop</span>
-                  <strong>Quest -> EXP -> Rank</strong>
-                </div>
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">Modo</span>
-                  <strong>Dark Neon / PWA</strong>
-                </div>
-              </div>
-
-              <div class="row g-2" role="list" aria-label="Atributos do jogador">
-                <div class="col-4" role="listitem"><div class="mini-card"><div class="mini-card-icon" aria-hidden="true"><i class="bi bi-lightning-charge"></i></div><div class="mini-card-value" id="stat-forca">18</div><div class="mini-card-label">Forca</div></div></div>
-                <div class="col-4" role="listitem"><div class="mini-card"><div class="mini-card-icon" aria-hidden="true"><i class="bi bi-wind"></i></div><div class="mini-card-value" id="stat-agilidade">14</div><div class="mini-card-label">Agilidade</div></div></div>
-                <div class="col-4" role="listitem"><div class="mini-card"><div class="mini-card-icon" aria-hidden="true"><i class="bi bi-heart-pulse"></i></div><div class="mini-card-value" id="stat-vitalidade">22</div><div class="mini-card-label">Vitalidade</div></div></div>
-                <div class="col-4" role="listitem"><div class="mini-card"><div class="mini-card-icon" aria-hidden="true"><i class="bi bi-book"></i></div><div class="mini-card-value" id="stat-int">16</div><div class="mini-card-label">Inteligencia</div></div></div>
-                <div class="col-4" role="listitem"><div class="mini-card"><div class="mini-card-icon" aria-hidden="true"><i class="bi bi-stars"></i></div><div class="mini-card-value" id="stat-espirito">9</div><div class="mini-card-label">Espirito</div></div></div>
-                <div class="col-4" role="listitem"><div class="mini-card"><div class="mini-card-icon" aria-hidden="true"><i class="bi bi-trophy"></i></div><div class="mini-card-value" id="stat-missoes">47</div><div class="mini-card-label">Missoes</div></div></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="col-lg-5" aria-labelledby="status-overview-title">
-            <h2 class="section-title" id="status-overview-title">Resumo de progresso</h2>
-
-            <article class="feature-panel h-100">
-              <div class="feature-kicker">TACTICAL OVERVIEW</div>
-              <h3 class="feature-title">Seu foco atual</h3>
-              <p class="feature-copy">Acompanhe seu rank, atributos e recompensas ativas aqui. As abas ao lado separam estudo, treino e missoes para deixar a navegacao mais limpa.</p>
-              <div class="status-subgrid" role="list" aria-label="Resumo rapido do jogador">
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">Rank Atual</span>
-                  <strong id="status-rank-overview">Hunter E</strong>
-                </div>
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">Sequencia</span>
-                  <strong><span id="status-streak-overview">0</span> dias</strong>
-                </div>
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">Saldo</span>
-                  <strong><span id="status-coins-overview">0</span> moedas</strong>
-                </div>
-              </div>
-            </article>
-          </section>
+    <main id="conteudo-principal" class="main-content" tabindex="-1">
+      <section class="hero-panel feature-panel">
+        <div>
+          <p class="feature-kicker">Player Status</p>
+          <h1 id="player-name" class="hero-title">Hunter</h1>
+          <p id="player-handle" class="feature-copy">@hunter</p>
         </div>
 
-        <section class="mb-4" aria-labelledby="active-rewards-title">
-          <h2 class="section-title" id="active-rewards-title">Recompensas ativas</h2>
-          <div class="dashboard-grid reward-grid" id="active-rewards-grid" aria-live="polite"></div>
-        </section>
+        <div class="hero-metrics">
+          <span id="rank-badge" class="rank-badge">E</span>
+          <span id="streak-badge" class="system-chip">Streak <strong id="streak-val">0</strong></span>
+        </div>
+
+        <div id="exp-progress" class="exp-progress" role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="100">
+          <div id="exp-bar" class="exp-bar"></div>
+        </div>
+        <p id="exp-label" class="exp-label">0 / 0</p>
       </section>
 
-      <section class="app-view" id="view-studies" data-view-panel="studies" aria-labelledby="studies-title" hidden>
-        <div class="row g-3 mb-4">
-          <section class="col-lg-5" aria-labelledby="timer-title">
-            <h1 class="section-title" id="studies-title">Estudos</h1>
-            <h2 class="section-title" id="timer-title">Tecnica de Pomodoro</h2>
-
-            <div class="stat-panel mb-3">
-              <div class="timer-ring-wrap">
-                <div class="timer-ring" role="timer" aria-live="polite" aria-label="Tempo restante: 25 minutos">
-                  <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true" focusable="false">
-                    <circle class="timer-ring-bg" cx="70" cy="70" r="60"/>
-                    <circle class="timer-ring-fill" id="timer-circle" cx="70" cy="70" r="60"/>
-                  </svg>
-                  <div class="timer-center">
-                    <div class="timer-display" id="timer-display">25:00</div>
-                    <div class="timer-label">DUNGEON RUN</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="timer-controls">
-                <button class="btn-timer" id="btn-start" type="button" aria-pressed="false">INICIAR</button>
-                <button class="btn-timer" id="btn-reset" type="button">RESET</button>
-              </div>
-
-              <div class="timer-cycle-info text-center mt-2">
-                Ciclos: <span id="cycle-count">0</span> | EXP por ciclo: <span class="timer-cycle-exp">+10</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="col-lg-7" aria-labelledby="study-focus-title">
-            <h2 class="section-title" id="study-focus-title">Sessao de foco</h2>
-            <article class="feature-panel h-100">
-              <div class="feature-kicker">DEEP STUDY MODE</div>
-              <h3 class="feature-title">Use blocos curtos e intensos</h3>
-              <p class="feature-copy">Entre em uma sessao de foco, execute um ciclo de 25 minutos e acompanhe sua consistencia sem distracoes de outras areas do sistema.</p>
-              <div class="status-subgrid" role="list" aria-label="Passos da tecnica pomodoro">
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">1</span>
-                  <strong>Escolha uma materia</strong>
-                </div>
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">2</span>
-                  <strong>Foque por 25 minutos</strong>
-                </div>
-                <div class="status-subcard" role="listitem">
-                  <span class="status-subcard-label">3</span>
-                  <strong>Descanse e repita</strong>
-                </div>
-              </div>
-            </article>
-          </section>
+      <section id="view-overview" data-view-panel="overview" class="view-panel active" aria-hidden="false">
+        <div class="dashboard-grid dashboard-grid--stats">
+          <article class="feature-panel mini-card">
+            <div class="mini-card-value" id="banner-level">0</div>
+            <div class="mini-card-label">Nivel</div>
+          </article>
+          <article class="feature-panel mini-card">
+            <div class="mini-card-value" id="banner-rank">E</div>
+            <div class="mini-card-label">Rank</div>
+          </article>
+          <article class="feature-panel mini-card">
+            <div class="mini-card-value" id="banner-streak">0</div>
+            <div class="mini-card-label">Streak</div>
+          </article>
+          <article class="feature-panel mini-card">
+            <div class="mini-card-value" id="cycle-count">0</div>
+            <div class="mini-card-label">Pomodoros</div>
+          </article>
         </div>
 
-        <section class="mb-4" aria-labelledby="planner-title">
-          <h2 class="section-title" id="planner-title">Assistente inteligente</h2>
-          <div class="row g-3">
-            <div class="col-xl-5">
-              <article class="feature-panel planner-panel">
-                <div class="feature-kicker">ASCEND AI PROFILE</div>
-                <h3 class="feature-title">Configure sua rotina real</h3>
-                <p class="feature-copy planner-copy">Descreva metas, prioridades, contexto e desafios. O sistema usa isso para montar missoes diarias, semanais e mensais alinhadas ao seu momento.</p>
-                <form id="planner-form" class="planner-form">
-                  <label class="form-label" for="planner-goals">Metas principais</label>
-                  <textarea class="auth-input planner-input" id="planner-goals" name="primaryGoals" rows="3" placeholder="Ex.: passar em calculo, entregar projeto do trabalho, voltar a treinar 4x na semana"></textarea>
+        <div class="dashboard-grid dashboard-grid--main">
+          <article class="feature-panel">
+            <p class="feature-kicker">Missoes do Dia</p>
+            <h2 class="feature-title">Rotina adaptativa</h2>
+            <div id="missions-list" class="missions-list" role="list"></div>
+          </article>
 
-                  <label class="form-label" for="planner-priorities">Prioridades desta fase</label>
-                  <textarea class="auth-input planner-input" id="planner-priorities" name="currentPriorities" rows="2" placeholder="O que nao pode ficar para depois?"></textarea>
-
-                  <label class="form-label" for="planner-routine">Rotina atual</label>
-                  <textarea class="auth-input planner-input" id="planner-routine" name="routineSummary" rows="3" placeholder="Conte como seus dias funcionam hoje e onde voce perde tracao."></textarea>
-
-                  <div class="planner-grid">
-                    <div>
-                      <label class="form-label" for="planner-study">Estudos</label>
-                      <input class="auth-input planner-input" id="planner-study" name="studyFocus" type="text" placeholder="Materia, curso ou prova" />
-                    </div>
-                    <div>
-                      <label class="form-label" for="planner-work">Trabalho</label>
-                      <input class="auth-input planner-input" id="planner-work" name="workFocus" type="text" placeholder="Projeto, entrega ou carreira" />
-                    </div>
-                    <div>
-                      <label class="form-label" for="planner-health">Saude</label>
-                      <input class="auth-input planner-input" id="planner-health" name="healthFocus" type="text" placeholder="Treino, sono ou alimentacao" />
-                    </div>
-                    <div>
-                      <label class="form-label" for="planner-project">Projetos</label>
-                      <input class="auth-input planner-input" id="planner-project" name="projectFocus" type="text" placeholder="Projeto pessoal ou negocio" />
-                    </div>
-                  </div>
-
-                  <label class="form-label" for="planner-habit">Habito-chave</label>
-                  <input class="auth-input planner-input" id="planner-habit" name="habitFocus" type="text" placeholder="Ex.: estudar cedo, caminhar, revisar agenda" />
-
-                  <div class="planner-grid">
-                    <div>
-                      <label class="form-label" for="planner-available">Minutos livres por dia</label>
-                      <input class="auth-input planner-input" id="planner-available" name="availableMinutesPerDay" type="number" min="20" max="480" step="5" />
-                    </div>
-                    <div>
-                      <label class="form-label" for="planner-energy">Padrao de energia</label>
-                      <input class="auth-input planner-input" id="planner-energy" name="energyPattern" type="text" placeholder="manha forte, tarde cansada..." />
-                    </div>
-                  </div>
-
-                  <div class="planner-training-block">
-                    <div class="planner-training-header">
-                      <div>
-                        <div class="feature-kicker">TRAINING SPLIT</div>
-                        <h4 class="feature-title planner-training-title">Monte a divisao do treino</h4>
-                      </div>
-                      <p class="feature-copy planner-training-copy">Informe os dias disponiveis e o tipo corporal para o sistema montar uma ficha dividida como orientacao inicial de personal.</p>
-                    </div>
-
-                    <label class="form-label">Dias de treino</label>
-                    <div class="planner-days-grid" role="group" aria-label="Dias disponiveis para treino">
-                      <label class="planner-day-option"><input type="checkbox" name="workoutDays" value="segunda" /> <span>Seg</span></label>
-                      <label class="planner-day-option"><input type="checkbox" name="workoutDays" value="terca" /> <span>Ter</span></label>
-                      <label class="planner-day-option"><input type="checkbox" name="workoutDays" value="quarta" /> <span>Qua</span></label>
-                      <label class="planner-day-option"><input type="checkbox" name="workoutDays" value="quinta" /> <span>Qui</span></label>
-                      <label class="planner-day-option"><input type="checkbox" name="workoutDays" value="sexta" /> <span>Sex</span></label>
-                      <label class="planner-day-option"><input type="checkbox" name="workoutDays" value="sabado" /> <span>Sab</span></label>
-                      <label class="planner-day-option"><input type="checkbox" name="workoutDays" value="domingo" /> <span>Dom</span></label>
-                    </div>
-
-                    <div class="planner-grid">
-                      <div>
-                        <label class="form-label" for="planner-body-type">Tipo de corpo</label>
-                        <select class="auth-input planner-input" id="planner-body-type" name="bodyType">
-                          <option value="ectomorfo">Ectomorfo</option>
-                          <option value="mesomorfo">Mesomorfo</option>
-                          <option value="endomorfo">Endomorfo</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label class="form-label" for="planner-training-goal">Objetivo do treino</label>
-                        <select class="auth-input planner-input" id="planner-training-goal" name="trainingGoal">
-                          <option value="hipertrofia">Hipertrofia</option>
-                          <option value="emagrecimento">Emagrecimento</option>
-                          <option value="condicionamento">Condicionamento</option>
-                          <option value="forca">Forca</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label class="form-label" for="planner-training-level">Nivel atual</label>
-                        <select class="auth-input planner-input" id="planner-training-level" name="trainingLevel">
-                          <option value="iniciante">Iniciante</option>
-                          <option value="intermediario">Intermediario</option>
-                          <option value="avancado">Avancado</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <label class="form-label" for="planner-obstacles">Maior bloqueio</label>
-                  <input class="auth-input planner-input" id="planner-obstacles" name="obstacles" type="text" placeholder="Ex.: procrastinacao, excesso de demandas, cansaco" />
-
-                  <label class="form-label" for="planner-style">Estilo de motivacao</label>
-                  <input class="auth-input planner-input" id="planner-style" name="motivationStyle" type="text" placeholder="Ex.: progresso visivel, desafios curtos, recompensas" />
-
-                  <div class="planner-actions">
-                    <button class="auth-submit planner-submit" id="planner-submit" type="submit">Gerar plano inteligente</button>
-                    <button class="btn-timer" id="planner-reset" type="button">Restaurar base</button>
-                  </div>
-                </form>
-              </article>
+          <article class="feature-panel timer-panel">
+            <p class="feature-kicker">Focus Timer</p>
+            <h2 class="feature-title">Pomodoro</h2>
+            <div class="timer-ring">
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <circle cx="80" cy="80" r="60"></circle>
+                <circle id="timer-circle" cx="80" cy="80" r="60"></circle>
+              </svg>
+              <div id="timer-display" class="timer-display">25:00</div>
             </div>
-            <div class="col-xl-7">
-              <article class="feature-panel planner-briefing">
-                <div class="planner-header">
+            <div class="timer-actions">
+              <button id="btn-start" class="btn-complete" type="button" aria-pressed="false">INICIAR</button>
+              <button id="btn-reset" class="btn-complete" type="button">RESETAR</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid dashboard-grid--stats">
+          <article class="feature-panel stat-panel">
+            <div class="stat-row"><span class="stat-name">Forca</span><span id="stat-forca" class="stat-value">0</span></div>
+            <div class="stat-row"><span class="stat-name">Agilidade</span><span id="stat-agilidade" class="stat-value">0</span></div>
+            <div class="stat-row"><span class="stat-name">Vitalidade</span><span id="stat-vitalidade" class="stat-value">0</span></div>
+          </article>
+          <article class="feature-panel stat-panel">
+            <div class="stat-row"><span class="stat-name">Inteligencia</span><span id="stat-int" class="stat-value">0</span></div>
+            <div class="stat-row"><span class="stat-name">Espirito</span><span id="stat-espirito" class="stat-value">0</span></div>
+            <div class="stat-row"><span class="stat-name">Missoes</span><span id="stat-missoes" class="stat-value">0</span></div>
+          </article>
+          <article class="feature-panel stat-panel">
+            <div class="stat-row"><span class="stat-name">Hunter Rank</span><span id="status-rank-overview" class="stat-value">-</span></div>
+            <div class="stat-row"><span class="stat-name">Sequencia</span><span id="status-streak-overview" class="stat-value">0</span></div>
+            <div class="stat-row"><span class="stat-name">Nivel Atual</span><span id="status-level-overview" class="stat-value">0</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-planner" data-view-panel="planner" class="view-panel" hidden aria-hidden="true">
+        <div class="dashboard-grid">
+          <article class="feature-panel">
+            <p class="feature-kicker">ASCEND AI</p>
+            <h2 id="planner-assistant-name" class="feature-title">ASCEND AI</h2>
+            <p id="planner-assistant-mode" class="feature-copy">MODO ADAPTIVO</p>
+            <p id="planner-assistant-focus" class="feature-copy">Foco atual: aguardando perfil.</p>
+            <p id="planner-assistant-trace" class="feature-copy">Monitorando energia e progresso.</p>
+            <h3 id="planner-headline" class="feature-title mt-4">Plano inteligente carregado.</h3>
+            <p id="planner-summary" class="feature-copy"></p>
+            <p id="planner-adaptation" class="feature-copy"></p>
+            <div id="planner-insights" class="planner-insights"></div>
+          </article>
+
+          <article class="feature-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <p class="feature-kicker">Routine Profile</p>
+                <h2 class="feature-title">Configurar rotina</h2>
+              </div>
+              <span id="planner-status-chip" class="planner-status-chip">PRONTO</span>
+            </div>
+
+            <form id="planner-form" class="planner-form">
+              <div class="mb-3">
+                <label class="form-label" for="primaryGoals">Objetivos principais</label>
+                <textarea id="primaryGoals" class="form-control" name="primaryGoals" rows="2" placeholder="Ex.: passar em uma prova, organizar a rotina e voltar a treinar"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="currentPriorities">Prioridades atuais</label>
+                <textarea id="currentPriorities" class="form-control" name="currentPriorities" rows="2" placeholder="Ex.: entregar projeto X, estudar calculo e dormir melhor"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="routineSummary">Resumo da rotina</label>
+                <textarea id="routineSummary" class="form-control" name="routineSummary" rows="2" placeholder="Ex.: trabalho de 8h, estudo a noite e academia 3x por semana"></textarea>
+              </div>
+
+              <div class="dashboard-grid">
+                <div class="mb-3">
+                  <label class="form-label" for="primaryFocus">Foco principal</label>
+                  <select id="primaryFocus" class="form-select" name="primaryFocus">
+                    <option value="equilibrio">Equilibrio geral</option>
+                    <option value="estudo">Estudos</option>
+                    <option value="trabalho">Trabalho</option>
+                    <option value="saude">Saude e academia</option>
+                    <option value="projeto">Projeto pessoal</option>
+                    <option value="organizacao">Rotina e disciplina</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="routinePhase">Fase da rotina</label>
+                  <select id="routinePhase" class="form-select" name="routinePhase">
+                    <option value="construir-base">Construir base</option>
+                    <option value="recuperar-ritmo">Recuperar ritmo</option>
+                    <option value="acelerar">Acelerar entregas</option>
+                    <option value="manter">Manter consistencia</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="consistencyLevel">Nivel de consistencia atual</label>
+                  <select id="consistencyLevel" class="form-select" name="consistencyLevel">
+                    <option value="media">Media</option>
+                    <option value="baixa">Baixa</option>
+                    <option value="alta">Alta</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="studyFocus">Foco de estudo</label>
+                <input id="studyFocus" class="form-control" name="studyFocus" type="text" placeholder="Ex.: calculo, ingles, concurso">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="workFocus">Foco de trabalho</label>
+                <input id="workFocus" class="form-control" name="workFocus" type="text" placeholder="Ex.: fechar sprint, atender clientes, organizar backlog">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="healthFocus">Foco de saude</label>
+                <input id="healthFocus" class="form-control" name="healthFocus" type="text" placeholder="Ex.: hipertrofia, cardio, sono, alimentacao">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="projectFocus">Foco de projeto</label>
+                <input id="projectFocus" class="form-control" name="projectFocus" type="text" placeholder="Ex.: portfolio, app, conteudo, negocio">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="habitFocus">Habito-chave</label>
+                <input id="habitFocus" class="form-control" name="habitFocus" type="text" placeholder="Ex.: acordar cedo, revisar o dia, ler 20 min">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="obstacles">Obstaculos</label>
+                <textarea id="obstacles" class="form-control" name="obstacles" rows="2" placeholder="Ex.: procrastinacao, cansaco, interrupcoes, excesso de tarefas"></textarea>
+              </div>
+              <div class="dashboard-grid">
+                <div class="mb-3">
+                  <label class="form-label" for="availableMinutesPerDay">Minutos livres por dia</label>
+                  <input id="availableMinutesPerDay" class="form-control" name="availableMinutesPerDay" type="number" min="15">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="energyPattern">Padrao de energia</label>
+                  <select id="energyPattern" class="form-select" name="energyPattern">
+                    <option value="Energia media">Energia media</option>
+                    <option value="Energia alta pela manha">Energia alta pela manha</option>
+                    <option value="Energia melhor a tarde">Energia melhor a tarde</option>
+                    <option value="Energia melhor a noite">Energia melhor a noite</option>
+                    <option value="Energia baixa">Energia baixa</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="motivationStyle">Motivacao dominante</label>
+                  <select id="motivationStyle" class="form-select" name="motivationStyle">
+                    <option value="Progresso visivel">Progresso visivel</option>
+                    <option value="Desafios curtos">Desafios curtos</option>
+                    <option value="Disciplina e repeticao">Disciplina e repeticao</option>
+                    <option value="Resultados rapidos">Resultados rapidos</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="deepWorkPreference">Janela preferida de foco</label>
+                  <select id="deepWorkPreference" class="form-select" name="deepWorkPreference">
+                    <option value="manha">Manha</option>
+                    <option value="tarde">Tarde</option>
+                    <option value="noite">Noite</option>
+                    <option value="flexivel">Flexivel</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="breakStyle">Estilo de pausas</label>
+                  <select id="breakStyle" class="form-select" name="breakStyle">
+                    <option value="pomodoro">Pomodoro</option>
+                    <option value="micro-pausas">Micro-pausas</option>
+                    <option value="blocos-longos">Blocos longos</option>
+                  </select>
+                </div>
+              </div>
+
+              <fieldset class="mb-3">
+                <legend class="form-label">Dias de treino</legend>
+                <div class="d-flex flex-wrap gap-3">
+                  <label><input type="checkbox" name="workoutDays" value="segunda"> Segunda</label>
+                  <label><input type="checkbox" name="workoutDays" value="terca"> Terca</label>
+                  <label><input type="checkbox" name="workoutDays" value="quarta"> Quarta</label>
+                  <label><input type="checkbox" name="workoutDays" value="quinta"> Quinta</label>
+                  <label><input type="checkbox" name="workoutDays" value="sexta"> Sexta</label>
+                  <label><input type="checkbox" name="workoutDays" value="sabado"> Sabado</label>
+                  <label><input type="checkbox" name="workoutDays" value="domingo"> Domingo</label>
+                </div>
+              </fieldset>
+
+              <div class="mb-3">
+                <label class="form-label" for="bodyType">Biotipo</label>
+                <select id="bodyType" class="form-select" name="bodyType">
+                  <option value="ectomorfo">Ectomorfo</option>
+                  <option value="mesomorfo">Mesomorfo</option>
+                  <option value="endomorfo">Endomorfo</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="trainingGoal">Objetivo de treino</label>
+                <select id="trainingGoal" class="form-select" name="trainingGoal">
+                  <option value="hipertrofia">Hipertrofia</option>
+                  <option value="emagrecimento">Emagrecimento</option>
+                  <option value="condicionamento">Condicionamento</option>
+                  <option value="forca">Forca</option>
+                </select>
+              </div>
+              <div class="mb-4">
+                <label class="form-label" for="trainingLevel">Nivel de treino</label>
+                <select id="trainingLevel" class="form-select" name="trainingLevel">
+                  <option value="iniciante">Iniciante</option>
+                  <option value="intermediario">Intermediario</option>
+                  <option value="avancado">Avancado</option>
+                </select>
+              </div>
+
+              <div class="planner-events-panel mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                   <div>
-                    <div class="feature-kicker" id="planner-assistant-name">ASCEND AI</div>
-                    <h3 class="planner-headline" id="planner-headline">Mapeando sua rotina para criar missoes melhores.</h3>
+                    <label class="form-label mb-0">Eventos e datas importantes</label>
+                    <p class="feature-copy">Adicione provas, reunioes, consultas, viagens, corridas, treinos especiais e qualquer compromisso que a IA deva proteger.</p>
                   </div>
-                  <div class="planner-status-chip" id="planner-status-chip">ANALISANDO</div>
+                  <button id="planner-add-event" class="btn-complete planner-inline-button" type="button">Adicionar evento</button>
                 </div>
-                <div class="planner-assistant-shell" aria-label="Avatar e sinais da assistente">
-                  <img class="planner-assistant-avatar" id="planner-assistant-avatar" src="assets/ascend-ai-avatar.png" alt="Mini avatar da assistente ASCEND AI" />
-                  <div class="planner-assistant-presence">
-                    <div class="planner-assistant-pill" id="planner-assistant-mode">MODO ADAPTIVO</div>
-                    <div class="planner-assistant-signal" id="planner-assistant-focus">Lendo metas e prioridades principais.</div>
-                    <div class="planner-assistant-signal" id="planner-assistant-trace">Aguardando perfil para calibrar ritmo, foco e treino.</div>
-                  </div>
+                <div id="planner-events-list" class="planner-events-list"></div>
+                <div class="d-flex gap-3 mt-3 flex-wrap">
+                  <button id="planner-export-calendar" class="btn-complete planner-inline-button" type="button">Exportar eventos (.ics)</button>
                 </div>
-                <p class="feature-copy planner-summary" id="planner-summary">Assim que voce preencher o perfil, o sistema monta um plano de progressao diario, semanal e mensal com foco no que realmente importa agora.</p>
-                <p class="planner-adaptation" id="planner-adaptation">O assistente tambem ajusta o peso das tarefas conforme sua fase atual e sua consistencia.</p>
-                <div class="planner-insights" id="planner-insights" aria-live="polite"></div>
-              </article>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <section class="app-view" id="view-missions" data-view-panel="missions" aria-labelledby="missoes-diarias" hidden>
-        <section aria-labelledby="missoes-diarias">
-          <h1 class="section-title" id="missoes-diarias">Missoes</h1>
-          <div class="d-flex flex-column gap-2 mb-4" id="missions-list" role="list"></div>
-
-          <div class="row g-3 mb-4">
-            <div class="col-lg-6">
-              <article class="feature-panel roadmap-panel">
-                <div class="feature-kicker">WEEKLY ARC</div>
-                <h3 class="feature-title">Missoes semanais</h3>
-                <div class="roadmap-list" id="weekly-missions-list" role="list"></div>
-              </article>
-            </div>
-            <div class="col-lg-6">
-              <article class="feature-panel roadmap-panel">
-                <div class="feature-kicker">MONTHLY ARC</div>
-                <h3 class="feature-title">Missoes mensais</h3>
-                <div class="roadmap-list" id="monthly-missions-list" role="list"></div>
-              </article>
-            </div>
-          </div>
-
-          <section class="feature-panel vault-history mt-3" aria-labelledby="vault-history-title">
-            <h2 class="feature-title vault-history-title" id="vault-history-title">Historico de transacoes</h2>
-            <div id="vault-history-list"></div>
-          </section>
-        </section>
-      </section>
-
-      <section class="app-view" id="view-training" data-view-panel="training" aria-labelledby="training-title" hidden>
-        <h1 class="section-title" id="training-title">Treino</h1>
-        <div class="dashboard-grid training-overview-grid">
-          <article class="feature-panel highlight-panel">
-            <div class="feature-kicker">PERSONAL SPLIT</div>
-            <div class="feature-value" id="training-split-badge">3 dias</div>
-            <p class="feature-copy" id="training-split-summary">Selecione seus dias de treino no assistente para gerar uma divisao personalizada.</p>
-          </article>
-          <article class="feature-panel">
-            <div class="feature-kicker">BIOTIPO</div>
-            <h2 class="feature-title" id="training-bodytype-title">Mesomorfo</h2>
-            <p class="feature-copy" id="training-bodytype-copy">Resposta muscular equilibrada, com foco em progressao de carga e volume moderado.</p>
-          </article>
-          <article class="feature-panel">
-            <div class="feature-kicker">FOCO DA FASE</div>
-            <h2 class="feature-title" id="training-goal-title">Hipertrofia</h2>
-            <p class="feature-copy" id="training-goal-copy">Volume bem distribuido, exercicios base e constancia semanal para crescer com estrutura.</p>
-          </article>
-        </div>
-
-        <div class="row g-3 mt-1">
-          <div class="col-xl-8">
-            <article class="feature-panel training-plan-panel">
-              <div class="training-panel-header">
-                <div>
-                  <div class="feature-kicker">WEEKLY DIVISION</div>
-                  <h2 class="feature-title">Ficha dividida por dia</h2>
-                </div>
-                <p class="feature-copy training-panel-copy" id="training-plan-copy">A divisao respeita os dias informados e alterna grupos musculares para manter recuperacao e progressao.</p>
               </div>
-              <div class="training-days-list" id="training-days-list" role="list"></div>
+
+              <div class="d-flex gap-3">
+                <button id="planner-submit" class="btn-complete" type="submit">Gerar plano inteligente</button>
+                <button id="planner-reset" class="btn-complete" type="button">Restaurar perfil</button>
+              </div>
+            </form>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="feature-panel">
+            <p class="feature-kicker">Weekly</p>
+            <h2 class="feature-title">Roadmap semanal</h2>
+            <div id="weekly-missions-list" class="roadmap-list" role="list"></div>
+          </article>
+          <article class="feature-panel">
+            <p class="feature-kicker">Monthly</p>
+            <h2 class="feature-title">Roadmap mensal</h2>
+            <div id="monthly-missions-list" class="roadmap-list" role="list"></div>
+          </article>
+        </div>
+
+        <article class="feature-panel">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+              <p class="feature-kicker">Training Planner</p>
+              <h2 id="training-split-summary" class="feature-title">Plano de treino</h2>
+            </div>
+            <span id="training-split-badge" class="planner-status-chip planner-status-chip--ready">0 dias</span>
+          </div>
+          <div class="dashboard-grid mt-4">
+            <article class="feature-panel">
+              <h3 id="training-bodytype-title" class="feature-title">Biotipo</h3>
+              <p id="training-bodytype-copy" class="feature-copy"></p>
+            </article>
+            <article class="feature-panel">
+              <h3 id="training-goal-title" class="feature-title">Objetivo</h3>
+              <p id="training-goal-copy" class="feature-copy"></p>
+            </article>
+            <article class="feature-panel">
+              <h3 class="feature-title">Direcao do plano</h3>
+              <p id="training-plan-copy" class="feature-copy"></p>
             </article>
           </div>
-          <div class="col-xl-4">
-            <article class="feature-panel training-guide-panel">
-              <div class="feature-kicker">COMO IDENTIFICAR</div>
-              <h2 class="feature-title">Qual e o seu tipo corporal?</h2>
-              <img class="training-bodytype-guide" src="assets/body-types-guide.svg" alt="Guia visual com tres tipos corporais. Ectomorfo: estrutura fina e dificuldade para ganhar peso. Mesomorfo: estrutura atletica e ganho muscular equilibrado. Endomorfo: estrutura mais larga e facilidade para ganhar peso." />
-              <div class="training-guide-notes" id="training-guide-notes"></div>
-            </article>
-          </div>
-        </div>
+          <div id="training-days-list" class="training-days-list mt-4" role="list"></div>
+          <div id="training-guide-notes" class="planner-insights mt-4"></div>
+        </article>
       </section>
 
-      <section class="app-view" id="view-vault" data-view-panel="vault" aria-labelledby="vault-title" hidden>
-        <h1 class="section-title" id="vault-title">The Vault</h1>
+      <section id="view-shop" data-view-panel="shop" class="view-panel" hidden aria-hidden="true">
+        <article class="feature-panel">
+          <p class="feature-kicker">Shop Rotation</p>
+          <h2 class="feature-title">Loja do dia</h2>
+          <div class="dashboard-grid"></div>
+        </article>
+      </section>
+
+      <section id="view-vault" data-view-panel="vault" class="view-panel" hidden aria-hidden="true">
         <div class="dashboard-grid">
-          <article class="feature-panel highlight-panel">
-            <div class="feature-kicker">SALDO DISPONIVEL</div>
-            <div class="feature-value"><span id="vault-balance">0</span> moedas</div>
-            <p class="feature-copy">Use suas moedas para comprar recompensas na loja e acompanhar sua economia pessoal.</p>
+          <article class="feature-panel">
+            <p class="feature-kicker">Vault</p>
+            <h2 class="feature-title">Saldo atual</h2>
+            <p id="vault-balance" class="feature-value">0</p>
           </article>
           <article class="feature-panel">
-            <div class="feature-kicker">ENTRADAS DO DIA</div>
-            <div class="feature-value">+0</div>
-            <p class="feature-copy">Conclua missoes para aumentar seu saldo.</p>
+            <p class="feature-kicker">Income</p>
+            <h2 class="feature-title">Entrada</h2>
+            <p class="feature-value">0</p>
           </article>
           <article class="feature-panel">
-            <div class="feature-kicker">SAIDAS DO DIA</div>
-            <div class="feature-value">0</div>
-            <p class="feature-copy">Compras da loja aparecerao aqui.</p>
+            <p class="feature-kicker">Expense</p>
+            <h2 class="feature-title">Saida</h2>
+            <p class="feature-value">0</p>
           </article>
         </div>
+        <article class="feature-panel mt-4">
+          <p class="feature-kicker">History</p>
+          <h2 class="feature-title">Movimentacoes</h2>
+          <div id="vault-history-list" class="vault-history-list"></div>
+        </article>
       </section>
 
-      <section class="app-view" id="view-shop" data-view-panel="shop" aria-labelledby="shop-title" hidden>
-        <h1 class="section-title" id="shop-title">Loja</h1>
-        <div class="dashboard-grid">
-          <article class="feature-panel shop-item">
-            <div>
-              <div class="feature-kicker">RECOMPENSA</div>
-              <h2 class="feature-title">Pausa estrategica</h2>
-              <p class="feature-copy">Troque moedas por 30 minutos de descanso planejado.</p>
-            </div>
-            <button class="btn-complete" type="button" data-shop-item="pausa-estrategica">120 moedas</button>
+      <section id="view-inventory" data-view-panel="inventory" class="view-panel" hidden aria-hidden="true">
+        <div class="dashboard-grid dashboard-grid--stats">
+          <article class="feature-panel mini-card">
+            <div id="inventory-total-items" class="mini-card-value">0</div>
+            <div class="mini-card-label">Itens</div>
           </article>
-          <article class="feature-panel shop-item">
-            <div>
-              <div class="feature-kicker">UPGRADE</div>
-              <h2 class="feature-title">Equipamento de treino</h2>
-              <p class="feature-copy">Registre uma melhoria real para sua rotina fisica.</p>
-            </div>
-            <button class="btn-complete" type="button" data-shop-item="equipamento-treino">300 moedas</button>
-          </article>
-          <article class="feature-panel shop-item">
-            <div>
-              <div class="feature-kicker">FOCO</div>
-              <h2 class="feature-title">Sessao premium</h2>
-              <p class="feature-copy">Reserve um bloco especial para estudo profundo.</p>
-            </div>
-            <button class="btn-complete" type="button" data-shop-item="sessao-premium">200 moedas</button>
+          <article class="feature-panel mini-card">
+            <div id="inventory-active-items" class="mini-card-value">0</div>
+            <div class="mini-card-label">Ativos</div>
           </article>
         </div>
+        <article class="feature-panel mt-4">
+          <p class="feature-kicker">Active Rewards</p>
+          <h2 class="feature-title">Recompensas ativas</h2>
+          <div id="active-rewards-grid" class="dashboard-grid"></div>
+        </article>
+        <article class="feature-panel mt-4">
+          <p class="feature-kicker">Inventory</p>
+          <h2 class="feature-title">Inventario</h2>
+          <div id="inventory-grid" class="dashboard-grid"></div>
+        </article>
       </section>
 
-      <section class="app-view" id="view-inventory" data-view-panel="inventory" aria-labelledby="inventory-title" hidden>
-        <h1 class="section-title" id="inventory-title">Inventario</h1>
-        <div class="dashboard-grid inventory-summary-grid mb-3">
-          <article class="feature-panel highlight-panel">
-            <div class="feature-kicker">ITENS ACUMULADOS</div>
-            <div class="feature-value" id="inventory-total-items">0</div>
-            <p class="feature-copy">Tudo o que voce comprou na loja fica salvo aqui para uso e consulta.</p>
-          </article>
-          <article class="feature-panel">
-            <div class="feature-kicker">RECOMPENSAS ATIVAS</div>
-            <div class="feature-value" id="inventory-active-items">0</div>
-            <p class="feature-copy">Itens com duracao em andamento aparecem com cronometro em tempo real.</p>
-          </article>
-        </div>
-        <div class="dashboard-grid" id="inventory-grid" aria-live="polite"></div>
+      <section id="view-achievements" data-view-panel="achievements" class="view-panel" hidden aria-hidden="true">
+        <article class="feature-panel">
+          <p class="feature-kicker">Achievements</p>
+          <h2 class="feature-title">Conquistas</h2>
+          <div class="dashboard-grid"></div>
+        </article>
       </section>
 
-      <section class="app-view" id="view-achievements" data-view-panel="achievements" aria-labelledby="achievements-title" hidden>
-        <h1 class="section-title" id="achievements-title">Conquistas</h1>
-        <div class="dashboard-grid">
-          <article class="feature-panel achievement unlocked">
-            <i class="bi bi-fire" aria-hidden="true"></i>
-            <div>
-              <h2 class="feature-title">Primeira sequencia</h2>
-              <p class="feature-copy">Mantenha uma rotina ativa por 3 dias.</p>
-            </div>
-          </article>
-          <article class="feature-panel achievement">
-            <i class="bi bi-book" aria-hidden="true"></i>
-            <div>
-              <h2 class="feature-title">Mente afiada</h2>
-              <p class="feature-copy">Complete 10 missoes de estudo.</p>
-            </div>
-          </article>
-          <article class="feature-panel achievement">
-            <i class="bi bi-lightning-charge" aria-hidden="true"></i>
-            <div>
-              <h2 class="feature-title">Corpo em evolucao</h2>
-              <p class="feature-copy">Complete 10 missoes de treino.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="app-view" id="view-ranking" data-view-panel="ranking" aria-labelledby="ranking-title" hidden>
-        <h1 class="section-title" id="ranking-title">Ranking</h1>
-        <div class="ranking-list" aria-live="polite"></div>
+      <section id="view-ranking" data-view-panel="ranking" class="view-panel" hidden aria-hidden="true">
+        <article class="feature-panel">
+          <p class="feature-kicker">Leaderboard</p>
+          <h2 class="feature-title">Ranking</h2>
+          <div class="ranking-list"></div>
+        </article>
       </section>
     </main>
   </div>
-</div>
 
-<div class="system-popup" id="system-popup" role="status" aria-live="polite" aria-atomic="true" hidden>
-  <div class="popup-header">SISTEMA | NOTIFICACAO</div>
-  <div class="popup-title" id="popup-title">Missao concluida!</div>
-  <div class="popup-body" id="popup-body">Voce completou a missao com sucesso.</div>
-  <div class="popup-rewards" id="popup-rewards">
-    <span class="popup-reward-chip" id="popup-exp">+50 EXP</span>
-    <span class="popup-reward-chip popup-reward-coins" id="popup-coins">+10 moedas</span>
-  </div>
-</div>
+  <aside id="system-popup" class="system-popup" hidden>
+    <div class="popup-header">SYSTEM ALERT</div>
+    <h2 id="popup-title" class="popup-title">Sistema ASCEND</h2>
+    <p id="popup-body" class="popup-body">Sistema pronto para acompanhar sua rotina.</p>
+    <div class="popup-rewards">
+      <span id="popup-exp" class="popup-reward-chip">+0 EXP</span>
+      <span id="popup-coins" class="popup-reward-chip">+0 moedas</span>
+    </div>
+  </aside>
 
-<script src="js/script.js?v=20260429-2305" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="/js/script.js"></script>
 </body>
 </html>

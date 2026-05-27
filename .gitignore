@@ -5,6 +5,12 @@
 backend/.gradle/
 backend/build/
 backend/data/
+node_modules/
+frontend/dist/
+dist/
+npm-debug.log*
+npm-dev-stdout.log
+npm-dev-stderr.log
 
 *.class
 *.log

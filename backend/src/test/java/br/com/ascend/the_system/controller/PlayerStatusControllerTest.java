@@ -148,6 +148,56 @@ class PlayerStatusControllerTest {
                 .andExpect(jsonPath("$.insights").value(hasItem(containsString("energia baixa"))));
     }
 
+    @Test
+    void shouldCreateAgendaMissionWhenThereIsImportantEventToday() throws Exception {
+        String email = "agenda-" + System.nanoTime() + "@ascend.local";
+        String token = registerUserAndExtractToken("Agenda Hunter", email);
+
+        mockMvc.perform(post("/api/player/status/planner")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "routineSummary": "Preciso conciliar estudos e compromissos importantes.",
+                                  "primaryGoals": "Estudar para a prova e manter a rotina organizada.",
+                                  "currentPriorities": "Prova final e revisao.",
+                                  "primaryFocus": "estudo",
+                                  "routinePhase": "acelerar",
+                                  "consistencyLevel": "media",
+                                  "studyFocus": "Revisao final de calculo",
+                                  "workFocus": "",
+                                  "healthFocus": "",
+                                  "projectFocus": "",
+                                  "habitFocus": "Planejar o dia na noite anterior",
+                                  "obstacles": "Ansiedade e dispersao",
+                                  "availableMinutesPerDay": 120,
+                                  "energyPattern": "Energia media",
+                                  "motivationStyle": "Progresso visivel",
+                                  "deepWorkPreference": "manha",
+                                  "breakStyle": "pomodoro",
+                                  "workoutDays": ["segunda", "quarta"],
+                                  "bodyType": "mesomorfo",
+                                  "trainingGoal": "condicionamento",
+                                  "trainingLevel": "iniciante",
+                                  "keyEvents": [
+                                    {
+                                      "title": "Prova de calculo",
+                                      "category": "Estudo",
+                                      "date": "%s",
+                                      "startTime": "14:00",
+                                      "endTime": "16:00",
+                                      "notes": "Levar formulario e documento",
+                                      "priority": 3
+                                    }
+                                  ]
+                                }
+                                """.formatted(java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo")))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.adaptationNote").value(containsString("Evento importante detectado hoje")))
+                .andExpect(jsonPath("$.dailyMissions[0].type").value("agenda"))
+                .andExpect(jsonPath("$.insights").value(hasItem(containsString("Evento critico hoje"))));
+    }
+
     private String registerUserAndExtractToken(String name, String email) throws Exception {
         String response = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
