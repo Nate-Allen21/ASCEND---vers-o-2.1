@@ -1,0 +1,13 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ascend-backend
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: "8082"
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./backend/data:/app/data
